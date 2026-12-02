@@ -28,6 +28,7 @@ python -m unittest discover tests     # 테스트
 ```
 
 `DB_PATH` 를 주지 않으면 `server/data/voca.db` 를 만들어 씁니다 (커밋하지 않음).
+처음 열면 로그인 화면이 나옵니다. **회원 가입**으로 계정을 만들면 바로 시작합니다.
 
 ### Docker
 
@@ -39,7 +40,7 @@ docker run --rm -p 8080:8080 -v voca-data:/data smart-voca
 | 환경변수 | 기본값 | 설명 |
 |---|---|---|
 | `DB_PATH` | `/data/voca.db` | SQLite 파일 위치. 처음 실행하면 테이블을 자동으로 만든다 |
-| `SECRET_KEY` | (없으면 기동할 때 무작위 생성) | 세션 키. 코드와 이미지에 넣지 않는다 |
+| `SECRET_KEY` | (없으면 기동할 때 무작위 생성) | 로그인 세션 서명 키. 코드와 이미지에 넣지 않는다. 주지 않으면 재시작할 때마다 모두 로그아웃된다 |
 
 ## 구현한 요구사항
 
@@ -48,7 +49,7 @@ ID는 과제 「소프트웨어 요건」 v1.1 기준입니다. ✅ 완료 · �
 | ID | 내용 | 상태 |
 |---|---|---|
 | VOCA-NFR-001 | PC 크롬에서 동작 | ✅ |
-| VOCA-NFR-002 | SQLite 에 저장 | ✅ words, study_records, exam_answers, settings |
+| VOCA-NFR-002 | SQLite 에 저장 | ✅ words, users, user_settings, study_records, exam_answers, settings |
 | VOCA-NFR-003 | 첫 실행 시 테이블 자동 생성 | ✅ 임시 동사 120개도 첫 실행 때 1회 적재 |
 | VOCA-NFR-004 | 비밀값은 환경변수 | ✅ |
 | VOCA-NFR-005 | 서버 배포 요건 | ✅ 점검 워크플로 통과 |
@@ -60,6 +61,10 @@ ID는 과제 「소프트웨어 요건」 v1.1 기준입니다. ✅ 완료 · �
 | VOCA-FR-011 ~ 014 | 암기 (일차 진도, 복습 섞기, 이력) | ⬜ |
 | VOCA-FR-021 ~ 026 | 시험 (문제 수, 가중 출제, 방향, 형식, 채점, 이력) | ⬜ |
 | VOCA-FR-031 ~ 034 | 학습 진척 통계 | ⬜ |
+| VOCA-FR-041 | 회원 가입, 로그인, 로그아웃 (도전) | ✅ |
+| VOCA-FR-042 | 비밀번호 해시 저장 (도전) | ✅ scrypt |
+| VOCA-FR-043 | 이력·통계 계정별 (도전) | 🔶 이력 테이블 준비, 암기·시험·통계와 함께 완성 |
+| VOCA-FR-051 ~ 053 | 다른 계정 이력 보기 (도전) | ⬜ |
 
 ## 단어 데이터와 중복 처리 (VOCA-FR-003)
 
