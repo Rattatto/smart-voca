@@ -1,108 +1,183 @@
-/* 2026-11-25 - Smart Voca - 서버 앱 공통 스타일 (머리말, 카드, 폼, 단어 표) */
+/* 2026-11-25 - Smart Voca - 서버 앱 공통 스타일 (hero, 카드, 폼, 단어 표, 암기, 시험, 통계, 바닥글) */
 /* 파일 위치: server/static/style.css */
+/* 2026-12-02 변경 (ADR-030): Pages 판(web/src/index.css, layout.css, study.css)과 같은 팔레트·돌판 hero·돌판 바닥글로 바꿈.
+   클래스 이름은 그대로 두고 색과 모양만 바꿔, 템플릿을 덜 고치게 했다. 인터넷 차단이라 웹 글꼴은 쓰지 않는다 */
 
+/* 색 값은 web/src/index.css :root 와 같다 (귤·시나몬·코코아). 이름도 웹과 같게 두어 옮겨 오기 쉽게 한다 */
 :root {
-  --bg: #f6f3ee;
-  --ink: #2b2a28;
-  --muted: #6b675f;
+  --primary: #b0500c;            /* 진한 귤색: 흰 글자·크림 바탕과 대비 4.5:1 이상 */
+  --primary-container: #fde3c8;  /* 귤 과육 */
+  --on-primary-container: #3a1a08;
+  --secondary: #8d4a22;          /* 시나몬 */
+  --birch: #efe3cd;              /* 자작나무 단면 */
+  --background: #faf5ec;         /* 크림 */
+  --ink: #4a2c20;                /* 코코아 */
+  --muted: #7a5644;              /* 우유 섞인 코코아 */
   --card: #ffffff;
-  --line: #e4dfd6;
-  --accent: #3d6b4f;
-  --danger: #a23b2a;
+  --outline: #b39880;
+  --line: rgb(141 74 34 / 22%);
+  --correct: #2e7d32;
+  --correct-pale: #e6efd9;
+  --wrong: #c62828;
+  --wrong-pale: #f8e1dc;
+  /* 어두운 돌판(hero, 바닥글)에서만 쓰는 색. 밝은 바탕 글자에는 대비가 모자라 쓰지 않는다 */
+  --slate: #262c34;
+  --slate-soft: #333b46;
+  --tangerine: #f07a1e;
+  --on-tangerine: #2a1408;
+  --on-slate-muted: #d8cbb7;
+  --footer-text: #b9ad9c;
+  --radius-card: 16px;
+  --radius-pill: 24px;
+  /* 예전 이름. 남은 곳이 있어도 같은 색이 나오게 */
+  --accent: var(--primary);
+  --danger: var(--wrong);
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--background);
   color: var(--ink);
-  font-family: system-ui, "Malgun Gothic", sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   line-height: 1.6;
-}
-
-/* 머리말 */
-.topbar {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 20px;
-  background: var(--accent);
+  flex-direction: column;
+  min-height: 100vh;
 }
-.brand { color: #fff; font-weight: 700; font-size: 1.15rem; text-decoration: none; }
-.nav { display: flex; gap: 8px; }
+
+.wrap { width: 100%; max-width: 880px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+
+/* ---------- hero: 어두운 돌판 띠 + 귤색 제목 (web layout.css 와 같음) ---------- */
+.hero {
+  background: radial-gradient(120% 90% at 85% 10%, var(--slate-soft), var(--slate) 60%);
+  color: var(--background);
+  padding: 28px 0 24px;
+}
+.hero-inner { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.eyebrow { margin: 0; color: var(--tangerine); font-weight: 700; letter-spacing: 0.04em; font-size: 0.85rem; }
+.hero-title { margin: 4px 0 0; font-size: clamp(1.6rem, 5.5vw, 2.4rem); line-height: 1.2; font-weight: 700; text-wrap: balance; }
+.hero-title a { color: inherit; text-decoration: none; }
+.hero-title em { font-style: normal; color: var(--tangerine); }
+.hero-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+/* hero 위 버튼: 밝은 귤색 바탕 + 진한 글자. ghost 는 테두리만 */
+.button.hero-button { background: var(--tangerine); border-color: var(--tangerine); color: var(--on-tangerine); }
+.button.hero-button.ghost { background: transparent; color: var(--background); border-color: rgb(250 245 236 / 45%); }
+.hero .button:focus-visible, .hero summary:focus-visible { outline: 3px solid var(--tangerine); outline-offset: 2px; }
+
+/* 메뉴 버튼: <details> 라 JS 없이 펼쳐진다. 목록은 버튼 아래 오른쪽에 뜬다 */
+.hero-menu { position: relative; }
+.hero-menu > summary { list-style: none; }
+.hero-menu > summary::-webkit-details-marker { display: none; }
+.hero-menu > summary::after { content: " ▾"; }
+.hero-menu[open] > summary::after { content: " ▴"; }
+.menu-list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 10;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  border-radius: var(--radius-card);
+  background: var(--card);
+  border-bottom: 5px solid var(--secondary);
+  box-shadow: 0 8px 24px rgb(38 44 52 / 30%);
+}
+.menu-user { margin: 4px 10px 6px; color: var(--muted); font-size: 0.85rem; }
 .nav-link {
-  color: #fff;
+  display: block;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: var(--ink);
   text-decoration: none;
-  padding: 4px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 999px;
+  font-weight: 600;
 }
-.nav-link.is-active, .nav-link:hover { background: rgba(255, 255, 255, 0.2); }
-.nav { align-items: center; }
-/* 좁은 화면: 메뉴가 글자 단위로 꺾이지 않고 줄 단위로 내려가게 (통계 메뉴 추가로 6칸) */
-.topbar { flex-wrap: wrap; gap: 8px; }
-.nav { flex-wrap: wrap; }
-.brand, .nav-link, .nav-user { white-space: nowrap; }
-.nav-user { color: #fff; font-size: 0.9rem; opacity: 0.85; padding: 0 4px; }
-.nav-form { margin: 0; }
-.nav-button { background: transparent; font: inherit; cursor: pointer; }
+.nav-link:hover { background: var(--primary-container); }
+.nav-link.is-active { background: var(--birch); color: var(--primary); }
+.nav-link.is-active::before { content: "● "; color: var(--tangerine); }
+.nav-form { margin: 4px 0 0; padding-top: 4px; border-top: 1px solid var(--line); }
+.nav-button { width: 100%; text-align: left; border: 0; background: transparent; font: inherit; cursor: pointer; }
+
+/* ---------- 본문 ---------- */
+.page { flex: 1; padding-top: 28px; padding-bottom: 8px; }
+h1 { font-size: 1.4rem; margin: 0 0 16px; }
+/* 화면 제목 앞 귤색 점 (web .screen-title) */
+h1::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--tangerine);
+  margin-right: 10px;
+  vertical-align: middle;
+}
 .auth-card { max-width: 420px; margin: 0 auto; }
-
-.page { max-width: 880px; margin: 0 auto; padding: 24px 20px 48px; }
-h1 { font-size: 1.6rem; margin: 0 0 16px; }
-
-.hero h1 { margin: 0; font-size: 2rem; color: var(--accent); }
-.motto { margin: 4px 0 24px; color: var(--muted); }
 
 .card {
   background: var(--card);
-  border-radius: 12px;
-  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 20px;
   margin-bottom: 16px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 .card h2 { margin-top: 0; font-size: 1.15rem; }
 .note, .muted { color: var(--muted); font-size: 0.9rem; }
-.note a { color: var(--accent); }
+.note a, .card a:not(.button) { color: var(--primary); }
 
 /* 알림 */
-.flash { padding: 10px 14px; border-radius: 8px; margin: 0 0 16px; }
-.flash-ok { background: #e3efe6; color: #24513a; }
-.flash-error { background: #f6e1dc; color: var(--danger); }
+.flash { padding: 10px 14px; border-radius: 12px; margin: 0 0 16px; }
+.flash-ok { background: var(--correct-pale); color: #24511f; }
+.flash-error { background: var(--wrong-pale); color: var(--wrong); }
 
-/* 버튼 */
+/* 버튼: 알약 모양, 진한 귤색 (web .button) */
 .button {
-  display: inline-block;
-  padding: 8px 16px;
-  border: 1px solid var(--accent);
-  border-radius: 8px;
-  background: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
   color: #fff;
   font: inherit;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
 }
-.button.ghost { background: transparent; color: var(--accent); }
-.button.danger { background: transparent; border-color: var(--danger); color: var(--danger); }
-.button.small { padding: 2px 10px; font-size: 0.85rem; }
+.button:focus-visible { outline: 3px solid var(--secondary); outline-offset: 2px; }
+.button.ghost { background: transparent; color: var(--primary); border-color: var(--outline); }
+.button.danger { background: transparent; border-color: var(--wrong); color: var(--wrong); }
+.button.small { min-height: 32px; padding: 0 12px; font-size: 0.85rem; }
+.button:disabled { opacity: 0.45; cursor: default; }
 
 /* 폼 */
-input, textarea {
+input, textarea, select {
   font: inherit;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  color: var(--ink);
+  padding: 8px 12px;
+  border: 1px solid var(--outline);
+  border-radius: 12px;
+  background: #fff;
 }
+input:focus, textarea:focus { outline: 2px solid var(--primary); outline-offset: 0; }
+input[type="radio"], input[type="checkbox"] { accent-color: var(--primary); }
 .inline-form { display: flex; flex-wrap: wrap; gap: 8px; }
 .inline-form input { flex: 1 1 180px; }
 .stack-form { display: flex; flex-direction: column; gap: 12px; }
 .stack-form label { display: flex; flex-direction: column; gap: 4px; }
-.row { display: flex; gap: 8px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* 단어 표 */
 .word-table { width: 100%; border-collapse: collapse; }
 .word-table th, .word-table td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.word-table th { color: var(--muted); font-weight: 600; font-size: 0.9rem; }
 .word-cell { font-weight: 600; white-space: nowrap; }
 .actions { display: flex; gap: 6px; justify-content: flex-end; }
 .actions form { margin: 0; }
@@ -111,8 +186,8 @@ input, textarea {
 /* 설정 화면 (VOCA-FR-061) */
 .field-row { display: flex; align-items: center; gap: 8px; }
 .field-row input[type="number"] { width: 7em; }
-.field-error { color: var(--danger); font-size: 0.9rem; }
-input[aria-invalid="true"] { border-color: var(--danger); }
+.field-error { color: var(--wrong); font-size: 0.9rem; }
+input[aria-invalid="true"] { border-color: var(--wrong); }
 .choice-field { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
 .choice-field legend { padding: 0; margin-bottom: 4px; width: 100%; }
 .choice { display: inline-flex; align-items: center; gap: 4px; }
@@ -120,53 +195,118 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .stack-form .choice { flex-direction: row; }
 .form-actions { align-items: center; margin-bottom: 16px; }
 
-/* 암기 카드 (VOCA-FR-012) */
+/* 배지: 알약. 새 단어는 귤색, 복습은 시나몬, 오답은 빨강 */
+.badge { display: inline-block; padding: 2px 10px; border-radius: var(--radius-pill); font-size: 0.75rem; font-weight: 600; }
+.badge-new { background: var(--tangerine); color: var(--on-tangerine); }
+.badge-review { background: var(--secondary); color: var(--background); }
+.badge-wrong { background: var(--wrong); color: #fff; }
+.badge-ok { background: var(--correct); color: #fff; }
+
+/* ---------- 암기 (VOCA-FR-012, ADR-030 따라 쓰기) ---------- */
 .study-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 8px; }
 .study-head h1 { margin: 0; }
-.study-card { text-align: center; padding: 28px 24px 32px; }
-.study-meta { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0 0 12px; }
-.study-count { color: var(--muted); font-size: 0.9rem; }
-.badge { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: 0.8rem; }
-.badge-new { background: #e3efe6; color: #24513a; }
-.badge-review { background: #f3e7d3; color: #6b4a1e; }
-.badge-wrong { background: #f6e1dc; color: var(--danger); }
-.study-word { font-size: 2.4rem; font-weight: 700; margin: 8px 0 16px; letter-spacing: 0.01em; }
-.study-answer summary { cursor: pointer; color: var(--accent); font-weight: 600; }
-.study-meaning { font-size: 1.3rem; margin: 12px 0 8px; }
-.study-example { font-style: italic; margin: 8px 0 2px; }
+.study-layout { display: grid; grid-template-columns: minmax(0, 65fr) minmax(0, 35fr); gap: 16px; align-items: start; }
+.study-main { min-width: 0; }
+.study-progress { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.study-progress[hidden] { display: none; }
+.study-progress-track { flex: 1; height: 8px; border-radius: 4px; background: var(--birch); overflow: hidden; }
+.study-progress-fill { display: block; height: 100%; width: 0; background: var(--tangerine); transition: width 0.3s ease; }
+/* 단어 카드: 자작나무 바탕 + 시나몬 아래 테두리 (web study.css) */
+.card.study-card { background: var(--birch); border: 0; border-bottom: 5px solid var(--secondary); padding: 18px 20px; transition: border-color 0.2s ease, background-color 0.2s ease; }
+.card.study-card.is-done { border-bottom-color: var(--correct); background: var(--correct-pale); }
+.study-meta { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; flex-wrap: wrap; }
+.study-count { color: var(--muted); font-size: 0.9rem; font-weight: 600; }
+.study-pos { color: var(--secondary); font-size: 0.8rem; }
+.study-word { font-size: 1.8rem; font-weight: 700; margin: 4px 0 4px; letter-spacing: 0.01em; }
+.study-answer summary { cursor: pointer; color: var(--primary); font-weight: 600; }
+.study-meaning { font-size: 1.15rem; font-weight: 600; margin: 8px 0 4px; }
+.study-example { color: var(--muted); margin: 8px 0 0; }
+.study-example-ko { color: var(--muted); font-size: 0.85rem; margin: 0; }
+.study-guide { margin: 12px 0 8px; font-size: 0.9rem; color: var(--muted); }
+.study-type[hidden] { display: none; }
+.study-blank { display: grid; grid-template-columns: auto 1fr 1.5em; align-items: center; gap: 8px; margin-bottom: 10px; }
+.study-blank-label { font-size: 0.85rem; color: var(--muted); min-width: 3.5em; }
+.study-input { width: 100%; min-height: 44px; font-size: 1.1rem; }
+.study-input::placeholder { color: var(--outline); opacity: 0.6; }   /* 흐린 가이드 글자를 보고 따라 쓴다 */
+.study-input:disabled { background: rgb(255 255 255 / 55%); }
+.study-input.state-correct { border-color: var(--correct); border-width: 2px; }
+.study-input.state-wrong { border-color: var(--wrong); border-width: 2px; }
+.study-mark { font-weight: 700; font-size: 1.2rem; text-align: center; }
+.study-input.state-correct + .study-mark { color: var(--correct); }
+.study-input.state-wrong + .study-mark { color: var(--wrong); }
+.study-status { min-height: 1.5em; margin: 0; font-weight: 600; color: var(--secondary); }
 .study-nav { display: flex; justify-content: center; gap: 12px; margin-bottom: 16px; }
 .study-nav[hidden] { display: none; }
 .study-complete { text-align: center; }
-.button:disabled { opacity: 0.4; cursor: default; }
+.study-done-title { font-size: 1.15rem; font-weight: 700; margin: 0 0 8px; }
+.study-done-list { margin: 0 0 12px; padding-left: 20px; columns: 2; text-align: left; }
+.study-done-list[hidden] { display: none; }
+/* 오늘의 TIP: 흰 카드, 귤색 점 라벨 */
+.tip-card { position: sticky; top: 16px; padding: 18px 20px; }
+.tip-label { margin: 0; color: var(--primary); font-weight: 600; }
+.tip-label::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--tangerine); margin-right: 8px; vertical-align: middle; }
+.tip-word { margin: 8px 0 0; font-size: 1.15rem; font-weight: 700; }
+.tip-category { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.tip-text { margin: 8px 0 0; font-size: 0.9rem; }
 
-/* 시험 (VOCA-FR-021~025) */
+/* ---------- 시험 (VOCA-FR-021~025, ADR-030 한 문제씩) ---------- */
 .exam-question { padding: 20px 24px; }
 .exam-question .study-meta { justify-content: flex-start; }
-.exam-prompt { font-size: 1.8rem; font-weight: 700; margin: 4px 0 12px; }
-.exam-prompt.is-meaning { font-size: 1.4rem; }
-.exam-options { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+.exam-prompt { font-size: 2rem; font-weight: 700; margin: 4px 0 12px; }
+/* 뜻을 보고 쓰는 문제는 자작나무 바탕 (web .exam-meaning) */
+.exam-prompt.is-meaning { font-size: 1.4rem; font-weight: 600; background: var(--birch); border-radius: var(--radius-card); padding: 16px 20px; }
+.exam-options { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
 .exam-options legend { padding: 0; margin-bottom: 6px; }
-.exam-option { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
-.exam-option:has(input:checked) { border-color: var(--accent); background: #e3efe6; }
-.exam-short { display: flex; flex-direction: column; gap: 4px; }
-.exam-short input { max-width: 420px; }
+.exam-option {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+button.exam-option:not(:disabled):hover { border-color: var(--secondary); background: var(--primary-container); }
+.exam-option:disabled { cursor: default; }
+.exam-option.is-answer { border: 2px solid var(--correct); }
+.exam-option.is-picked-wrong { border: 2px solid var(--wrong); }
+.exam-short { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.exam-short input { min-height: 48px; font-size: 1.1rem; }
+.exam-feedback { font-weight: 700; font-size: 1.05rem; margin: 12px 0; }
+.exam-feedback.correct { color: var(--correct); }
+.exam-feedback.wrong { color: var(--wrong); }
 .exam-score { text-align: center; }
 .exam-score-number { font-size: 2.4rem; margin: 0; }
-.exam-score-number strong { color: var(--accent); }
+.exam-score-number strong { color: var(--primary); }
 .exam-score-actions { justify-content: center; margin-top: 8px; }
-.exam-wrong { color: var(--danger); }
+.exam-wrong { color: var(--wrong); }
 
-/* 통계 (VOCA-FR-031~033). 막대는 CSS 너비로 그린다 (인터넷 차단, 차트 라이브러리 없음) */
+/* ---------- 통계 (VOCA-FR-031~033). 막대는 CSS 너비로 그린다 (인터넷 차단, 차트 라이브러리 없음) ---------- */
 .stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-.stat-tile { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; }
+.stat-tile { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; background: var(--birch); }
 .stat-label { color: var(--muted); font-size: 0.9rem; }
-.stat-value { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+.stat-value { font-size: 1.6rem; font-weight: 700; color: var(--primary); }
 .stat-value small { font-size: 1rem; font-weight: 400; color: var(--muted); }
-.stat-bar { display: inline-block; width: 100%; height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; vertical-align: middle; }
-.stat-bar-fill { display: block; height: 100%; background: var(--accent); }
+.stat-bar { display: inline-block; width: 100%; height: 10px; border-radius: 999px; background: var(--birch); overflow: hidden; vertical-align: middle; }
+.stat-bar-fill { display: block; height: 100%; background: var(--tangerine); }
 .stat-bar-cell { display: flex; align-items: center; gap: 8px; min-width: 120px; }
 .stat-bar-cell .stat-bar { flex: 1; }
 .stat-table-wrap { overflow-x: auto; }
 .stat-table td, .stat-table th { white-space: nowrap; }
-.stat-table a { color: var(--accent); }
 .stat-rate { min-width: 3em; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------- 바닥글 (돌판) ---------- */
+.site-footer { margin-top: 48px; background: var(--slate); color: var(--footer-text); padding: 24px 0; font-size: 0.85rem; }
+.site-footer p { margin: 0; }
+
+/* ---------- 좁은 화면 ---------- */
+@media (max-width: 640px) {
+  .hero { padding: 20px 0 18px; }
+  .study-layout { grid-template-columns: 1fr; }
+  .tip-card { position: static; }   /* 따라 쓰기가 핵심이라 카드를 먼저, TIP 은 아래 (web study.css 와 같음) */
+  .study-done-list { columns: 1; }
+}

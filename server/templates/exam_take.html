@@ -1,45 +1,93 @@
-{# 2026-12-02 - Smart Voca - 시험 답안 폼: 단답형 입력, 4지선다 라디오 (VOCA-FR-021~024). 파일 위치: server/templates/exam_take.html #}
-{# 숨은 값은 단어 id·방향·형식뿐이다. 정답은 HTML 에 넣지 않고 채점 때 DB 에서 다시 읽는다 (ADR-024) #}
+{# 2026-12-02 - Smart Voca - 시험 한 문제 화면: 답하기 → 바로 정답/오답 → 다음 (VOCA-FR-021~025, ADR-030). 파일 위치: server/templates/exam_take.html #}
+{# 숨은 값은 단어 id·방향·형식·4지선다 보기·이미 낸 답뿐이다. 정답은 HTML 에 넣지 않고 그릴 때·채점 때 DB 에서 읽는다 (ADR-024).
+   JS 없이 폼만으로 동작한다: 4지선다는 보기마다 제출 버튼, 단답형은 입력칸 + 확인 #}
 {% extends "base.html" %}
 {% set active = 'exam' %}
 {% block title %}{{ exam_no }}회 시험 - 스마트보카{% endblock %}
+
+{# 회차 상태. 답하는 화면에서는 지금 문제의 답을 빼야 버튼·입력칸 값과 겹치지 않는다 #}
+{% macro state_fields(skip_answer_of) %}
+  <input type="hidden" name="exam_no" value="{{ exam_no }}">
+  {% for each in items %}
+    {% set key = 'q' ~ each.number %}
+    <input type="hidden" name="{{ key }}_word" value="{{ each.word_id }}">
+    <input type="hidden" name="{{ key }}_direction" value="{{ each.direction }}">
+    <input type="hidden" name="{{ key }}_format" value="{{ each.question_format }}">
+    {% for option in each.options %}<input type="hidden" name="{{ key }}_option" value="{{ option }}">{% endfor %}
+    {% if each.answer is not none and each.number != skip_answer_of %}<input type="hidden" name="{{ key }}_answer" value="{{ each.answer }}">{% endif %}
+  {% endfor %}
+{% endmacro %}
+
 {% block content %}
+  {% set key = 'q' ~ item.number %}
+  {% set is_choice = item.question_format == 'choice' and item.options %}
   <div class="study-head">
     <h1>{{ exam_no }}회 시험</h1>
-    <p class="note">{{ questions | length }}문항{% if questions | length < requested %} (후보 단어가 적어 {{ requested }}문항보다 적게 냈습니다){% endif %}</p>
+    <p class="note">{{ total }}문항{% if requested and total < requested %} (후보 단어가 적어 {{ requested }}문항보다 적게 냈습니다){% endif %}</p>
   </div>
 
-  <form class="exam-form" method="post" action="/exam/submit" autocomplete="off">
-    <input type="hidden" name="exam_no" value="{{ exam_no }}">
-    {% for q in questions %}
-      {% set key = 'q' ~ q.number %}
-      <section class="card exam-question">
-        <input type="hidden" name="{{ key }}_word" value="{{ q.word_id }}">
-        <input type="hidden" name="{{ key }}_direction" value="{{ q.direction }}">
-        <input type="hidden" name="{{ key }}_format" value="{{ q.question_format }}">
-        <p class="study-meta">
-          <span class="study-count">{{ q.number }} / {{ questions | length }}</span>
-          <span class="badge badge-new">{% if q.direction == 'en_ko' %}뜻{% else %}영단어{% endif %} {% if q.question_format == 'choice' %}고르기{% else %}쓰기{% endif %}</span>
-        </p>
-        <p class="exam-prompt{% if q.direction == 'ko_en' %} is-meaning{% endif %}">{{ q.prompt }}</p>
-        {% if q.question_format == 'choice' %}
-          <fieldset class="exam-options">
-            <legend class="note">알맞은 것을 고르세요</legend>
-            {% for option in q.options %}
-              <label class="exam-option"><input type="radio" name="{{ key }}_answer" value="{{ option }}"> {{ option }}</label>
+  <div class="study-progress">
+    <span class="study-progress-track" role="progressbar" aria-label="시험 진행" aria-valuemin="0" aria-valuemax="{{ total }}" aria-valuenow="{{ position - 1 + (1 if answered else 0) }}"><span class="study-progress-fill" style="width: {{ ((position - 1 + (1 if answered else 0)) * 100 / total) | round | int }}%"></span></span>
+    <span class="note">문제 {{ position }} / {{ total }}</span>
+  </div>
+
+  <section class="card exam-question">
+    <p class="study-meta">
+      <span class="badge badge-new">{% if item.direction == 'en_ko' %}뜻{% else %}영단어{% endif %} {% if is_choice %}고르기{% else %}쓰기{% endif %}</span>
+    </p>
+
+    {% if word is none %}
+      <p class="exam-feedback wrong" role="status">시험 중에 지워진 단어라 이 문제는 건너뜁니다.</p>
+    {% else %}
+      <p class="exam-prompt{% if item.direction == 'ko_en' %} is-meaning{% endif %}"{% if item.direction == 'en_ko' %} lang="en"{% endif %}>{{ prompt }}</p>
+
+      {% if not answered %}
+        <form method="post" action="/exam/answer" autocomplete="off">
+          {{ state_fields(item.number) }}
+          <input type="hidden" name="current" value="{{ item.number }}">
+          {% if is_choice %}
+            <fieldset class="exam-options">
+              <legend class="note">알맞은 {% if item.direction == 'en_ko' %}뜻을{% else %}영단어를{% endif %} 고르세요</legend>
+              {% for option in item.options %}
+                <button class="exam-option" type="submit" name="{{ key }}_answer" value="{{ option }}">{{ option }}</button>
+              {% endfor %}
+            </fieldset>
+          {% else %}
+            <label class="exam-short">
+              <span class="note">{% if item.direction == 'en_ko' %}한국어 뜻 (여러 뜻 중 하나만 써도 됩니다){% else %}영단어 철자{% endif %}</span>
+              <input name="{{ key }}_answer" type="text" maxlength="200" required autofocus{% if item.direction == 'ko_en' %} lang="en" autocapitalize="none" autocorrect="off" spellcheck="false"{% endif %}>
+            </label>
+            <button class="button" type="submit">확인</button>
+          {% endif %}
+        </form>
+      {% else %}
+        {% if is_choice %}
+          <div class="exam-options">
+            {% for option in item.options %}
+              <button class="exam-option{% if option == result.correct_answer %} is-answer{% elif option == item.answer %} is-picked-wrong{% endif %}" type="button" disabled>{{ option }}</button>
             {% endfor %}
-          </fieldset>
+          </div>
         {% else %}
           <label class="exam-short">
-            <span class="note">{% if q.direction == 'en_ko' %}한국어 뜻 (여러 뜻 중 하나만 써도 됩니다){% else %}영단어 철자{% endif %}</span>
-            <input name="{{ key }}_answer" type="text" maxlength="200"{% if q.direction == 'ko_en' %} lang="en" autocapitalize="off" spellcheck="false"{% endif %}>
+            <span class="note">내 답</span>
+            <input type="text" value="{{ item.answer }}" disabled>
           </label>
         {% endif %}
-      </section>
-    {% endfor %}
-    <div class="row form-actions">
-      <button class="button" type="submit">제출하고 채점</button>
-      <span class="note">빈칸은 틀린 것으로 채점합니다.</span>
-    </div>
-  </form>
+        <p class="exam-feedback {% if result.is_correct %}correct{% else %}wrong{% endif %}" role="status">
+          {% if result.is_correct %}정답입니다{% else %}오답. 정답: {{ word['word'] }} ({{ word['meaning'] }}){% endif %}
+        </p>
+      {% endif %}
+    {% endif %}
+
+    {% if answered %}
+      {# 다음 문제는 /exam/next, 마지막 문제 뒤에는 /exam/submit 이 모든 답을 다시 채점해 한 번에 저장한다 #}
+      <form method="post" action="{% if next_item %}/exam/next{% else %}/exam/submit{% endif %}">
+        {{ state_fields(none) }}
+        {% if next_item %}<input type="hidden" name="current" value="{{ next_item.number }}">{% endif %}
+        <button class="button" type="submit" autofocus>{% if next_item %}다음 문제{% else %}결과 보기{% endif %}</button>
+      </form>
+    {% endif %}
+  </section>
+
+  <p class="note">답은 마지막 문제 뒤 "결과 보기"를 눌러야 저장됩니다. <a href="/exam">시험 그만두기</a></p>
 {% endblock %}

@@ -3,10 +3,16 @@
 # 2026-12-02 - Smart Voca - 암기 화면과 일차 완료 (VOCA-FR-011~014, 043)
 # 파일 위치: server/routes/study.py
 # 흐름: 아키텍처 설계서 §5.1. 일차는 날짜가 아니라 진도 (ADR-025)
+# 2026-12-02 변경 (ADR-030): 오늘의 TIP, 완료 후 시험으로 바로 가기(next=exam)
 
 import random
+from functools import lru_cache
+from pathlib import Path
 
 from flask import Blueprint, flash, g, redirect, render_template, request
+
+import clock
+from domain.function_words import FunctionWordTip, daily_tip, parse_tips
 
 from domain.study_plan import build_day_plan, plan_seed
 from repositories import settings as settings_repo
@@ -20,6 +26,8 @@ bp = Blueprint("study", __name__)
 WRONG_CANDIDATE_LIMIT = 100
 # 폼으로 받는 단어 id 상한: 새 단어 50 + 복습 50
 MAX_CARDS_PER_DAY = 100
+# 오늘의 TIP 원본. web/public/function_words.csv 를 복사한 것 (ADR-030)
+FUNCTION_WORDS_PATH = Path(__file__).resolve().parent.parent / "seed" / "function_words.csv"
 
 
 @bp.get("/study")
@@ -39,7 +47,8 @@ def study():
         )
         studied = study_repo.count_studied_words(connection, user_id)
         total = words_repo.count_words(connection)
-    return render_template("study.html", plan=plan, studied=studied, total=total)
+    tip = daily_tip(_function_word_tips(), clock.today_kst())
+    return render_template("study.html", plan=plan, studied=studied, total=total, tip=tip)
 
 
 @bp.post("/study/complete")
@@ -58,7 +67,17 @@ def study_complete():
     else:
         # 다른 탭에서 이미 완료했거나 새로고침으로 다시 보낸 경우. 기록은 한 번만 남는다
         flash(f"{day_no}일차는 이미 완료되었습니다. 지금 일차를 보여 드립니다.", "error")
-    return redirect("/study")
+    # "완료하고 시험 보기" 버튼. 정해진 값만 받아 다른 주소로 보내지 않는다
+    return redirect("/exam" if done and request.form.get("next") == "exam" else "/study")
+
+
+@lru_cache(maxsize=1)
+def _function_word_tips() -> list[FunctionWordTip]:
+    """바뀌지 않는 파일이라 워커마다 한 번만 읽는다 (화면 상태가 아니므로 ADR-024 와 맞다). 파일이 없으면 TIP 없이."""
+    try:
+        return parse_tips(FUNCTION_WORDS_PATH.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return []
 
 
 def _unique_ints(values: list[str]) -> list[int]:

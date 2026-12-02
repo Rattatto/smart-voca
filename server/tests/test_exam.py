@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 # 2026-12-02 - Smart Voca - 시험: 가중치·출제·채점 규칙과 화면·저장·계정 분리 테스트 (VOCA-FR-021~026, 043)
 # 파일 위치: server/tests/test_exam.py
+# 2026-12-02 추가 (ADR-030): 한 문제씩 답하기·즉시 채점·마지막에 한 번 저장
 
 import os
 import random
@@ -13,7 +14,10 @@ import unittest
 from collections import Counter
 from contextlib import closing
 from datetime import date
+from html import unescape
 from pathlib import Path
+
+from werkzeug.datastructures import MultiDict
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -187,9 +191,18 @@ class ExamPageTest(unittest.TestCase):
         for number, word_id in re.findall(r'name="q(\d+)_word" value="(\d+)"', html):
             direction = re.search(rf'name="q{number}_direction" value="(\w+)"', html).group(1)
             question_format = re.search(rf'name="q{number}_format" value="(\w+)"', html).group(1)
-            options = re.findall(rf'name="q{number}_answer" value="([^"]*)"', html)
+            options = [unescape(o) for o in re.findall(rf'name="q{number}_option" value="([^"]*)"', html)]
             questions.append((int(number), int(word_id), direction, question_format, options))
         return html, exam_no, questions
+
+    def hidden_fields(self, html):
+        """화면의 숨은 값 전부 (한 화면에 폼이 하나뿐이다)."""
+        return [(name, unescape(value)) for name, value in re.findall(r'<input type="hidden" name="([^"]+)" value="([^"]*)">', html)]
+
+    def answer(self, html, number, answer):
+        """지금 화면의 숨은 값에 답을 더해 /exam/answer 로 보낸다."""
+        data = MultiDict(self.hidden_fields(html) + [(f"q{number}_answer", answer)])
+        return self.alice.post("/exam/answer", data=data).get_data(as_text=True)
 
     def answer_form(self, exam_no, questions, correct=True):
         data = {"exam_no": exam_no}
@@ -314,8 +327,84 @@ class ExamPageTest(unittest.TestCase):
         client = self.app.test_client()
         for path in ("/exam", "/exam/new", "/exam/1"):
             self.assertEqual(client.get(path).headers["Location"], "/login")
-        response = client.post("/exam/submit", data={"exam_no": "1"})
-        self.assertEqual(response.headers["Location"], "/login")
+        for path in ("/exam/submit", "/exam/answer", "/exam/next"):
+            self.assertEqual(client.post(path, data={"exam_no": "1"}).headers["Location"], "/login")
+
+    # ---------- 한 문제씩 (ADR-030) ----------
+
+    def test_first_page_shows_one_question(self):
+        html, _exam_no, questions = self.take(self.alice, count=5, direction="ko_en", format="short")
+        self.assertEqual(len(questions), 5)                        # 회차 상태는 숨은 값으로 모두 들고 다닌다
+        self.assertEqual(html.count('class="exam-prompt'), 1)      # 보이는 문제는 하나
+        self.assertIn("문제 1 / 5", html)
+        self.assertIn('action="/exam/answer"', html)
+        self.assertIn('name="current" value="1"', html)
+
+    def test_one_question_at_a_time_then_submit_once(self):
+        html, _exam_no, questions = self.take(self.alice, count=5, direction="ko_en", format="short")
+        response = None
+        for position, (number, word_id, *_rest) in enumerate(questions, start=1):
+            word, meaning = self.word(word_id)
+            html = self.answer(html, number, "zzz" if position == 1 else word.upper())   # 1번만 틀린다, 대소문자 무시
+            if position == 1:
+                self.assertIn(f"오답. 정답: {word} ({meaning})", html)
+            else:
+                self.assertIn("정답입니다", html)
+            self.assertEqual(self.query("SELECT COUNT(*) FROM exam_answers")[0][0], 0)   # 문제마다 저장하지 않는다
+            fields = MultiDict(self.hidden_fields(html))
+            if position < len(questions):
+                self.assertIn('action="/exam/next"', html)
+                html = self.alice.post("/exam/next", data=fields).get_data(as_text=True)
+                self.assertIn(f"문제 {position + 1} / 5", html)
+            else:
+                self.assertIn('action="/exam/submit"', html)
+                self.assertIn("결과 보기", html)
+                response = self.alice.post("/exam/submit", data=fields)
+        self.assertEqual(response.headers["Location"], "/exam/1")
+        rows = self.query("SELECT word_id, is_correct, user_answer FROM exam_answers ORDER BY id")
+        self.assertEqual([row[0] for row in rows], [q[1] for q in questions])
+        self.assertEqual([row[1] for row in rows], [0, 1, 1, 1, 1])
+        self.assertEqual(rows[0][2], "zzz")
+
+    def test_choice_buttons_and_feedback(self):
+        html, _exam_no, questions = self.take(self.alice, count=5, direction="en_ko", format="choice")
+        number, word_id, _direction, _format, options = questions[0]
+        self.assertEqual(html.count(f'type="submit" name="q{number}_answer"'), 4)   # 보기마다 제출 버튼 (JS 없음)
+        _word, meaning = self.word(word_id)
+        self.assertIn(meaning, options)
+        html = self.answer(html, number, next(option for option in options if option != meaning))
+        self.assertIn("is-picked-wrong", html)
+        self.assertIn("is-answer", html)
+        self.assertIn("오답", html)
+
+    def test_short_answer_page_has_no_answer(self):
+        html, _exam_no, questions = self.take(self.alice, count=5, direction="en_ko", format="short")
+        number, word_id, *_rest = questions[0]
+        _word, meaning = self.word(word_id)
+        html = self.answer(html, number, meaning)
+        html = self.alice.post("/exam/next", data=MultiDict(self.hidden_fields(html))).get_data(as_text=True)
+        values = [value for name, value in self.hidden_fields(html)]
+        for _number, other_id, *_rest in questions[1:]:
+            other_meaning = self.word(other_id)[1]
+            self.assertNotIn(other_meaning, values)                 # 다음 문제 화면의 숨은 값에도 아직 안 푼 정답이 없다
+            self.assertNotIn(f">{other_meaning}<", html)
+
+    def test_broken_step_state_goes_back_to_setup(self):
+        for path in ("/exam/answer", "/exam/next"):
+            response = self.alice.post(path, data={
+                "exam_no": "1", "current": "3", "q1_word": "1", "q1_direction": "en_ko", "q1_format": "short",
+            })
+            self.assertEqual(response.headers["Location"], "/exam")
+
+    def test_word_deleted_during_exam_is_skipped(self):
+        html, _exam_no, questions = self.take(self.alice, count=5, direction="ko_en", format="short")
+        with closing(sqlite3.connect(self.db_path)) as connection:
+            connection.execute("DELETE FROM words WHERE id = ?", (questions[1][1],))
+            connection.commit()
+        html = self.answer(html, questions[0][0], self.word(questions[0][1])[0])
+        html = self.alice.post("/exam/next", data=MultiDict(self.hidden_fields(html))).get_data(as_text=True)
+        self.assertIn("지워진 단어라", html)
+        self.assertIn('action="/exam/next"', html)                 # 답 없이 다음으로 넘어갈 수 있다
 
     def test_nav_has_exam_link(self):
         self.assertIn('href="/exam"', self.alice.get("/").get_data(as_text=True))

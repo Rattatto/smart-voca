@@ -1,13 +1,11 @@
 {# 2026-11-25 - Smart Voca - 첫 화면: 진도와 암기·시험 바로가기 (261202). 파일 위치: server/templates/index.html #}
+{# 2026-12-02 변경 (ADR-030): 제목·모토는 base.html 의 돌판 hero 가 보여 주므로 여기서는 뺐다 #}
 {% extends "base.html" %}
+{% set active = 'home' %}
 {% block content %}
-  <section class="hero">
-    <h1>스마트보카</h1>
-    <p class="motto">동사만 알아도 대박이다</p>
-  </section>
+  <h1>오늘의 학습</h1>
 
   <section class="card">
-    <h2>오늘의 학습</h2>
     <p>현재 진도: <strong>{{ settings['current_day'] }}일차</strong> · 외운 단어 <strong>{{ studied }}</strong> / {{ word_count }}개</p>
     <p class="note">하루 새 단어 {{ settings['daily_count'] }}개, 복습 비율 {{ settings['review_ratio'] }}% (설정에서 바꿀 수 있습니다)</p>
     <div class="row">

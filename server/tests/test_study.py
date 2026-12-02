@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 # 2026-12-02 - Smart Voca - 암기: 일차 구성 규칙과 화면·완료 기록·계정 분리 테스트 (VOCA-FR-011~014, 043)
 # 파일 위치: server/tests/test_study.py
+# 2026-12-02 추가 (ADR-030): 따라 쓰기 칸, 오늘의 TIP, 완료하고 시험 보기
 
 import os
 import random
@@ -15,6 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from domain.function_words import FunctionWordTip, daily_tip, parse_tips  # noqa: E402
 from domain.study_plan import KIND_NEW, KIND_PREVIOUS, KIND_WRONG, WordCard, build_day_plan  # noqa: E402
 
 PASSWORD = "password123"
@@ -69,6 +71,31 @@ class DayPlanRuleTest(unittest.TestCase):
         self.assertEqual(first, second)
 
 
+class FunctionWordTipTest(unittest.TestCase):
+    SERVER_CSV = Path(__file__).resolve().parent.parent / "seed" / "function_words.csv"
+    WEB_CSV = Path(__file__).resolve().parent.parent.parent / "web" / "public" / "function_words.csv"
+
+    def test_parse_keeps_third_column_whole(self):
+        tips = parse_tips("word,category,tip_ko\na,관사,처음 말하는 것 (a book)\n\nthe,관사,하나뿐, 이미 아는 것\n")
+        self.assertEqual(tips[0], FunctionWordTip("a", "관사", "처음 말하는 것 (a book)"))
+        self.assertEqual(tips[1].tip_ko, "하나뿐, 이미 아는 것")   # 앞 쉼표 두 개로만 나눈다 (웹과 같음)
+        with self.assertRaises(ValueError):
+            parse_tips("word,category,tip_ko\nbroken\n")
+
+    def test_daily_tip_rule_same_as_web(self):
+        tips = [FunctionWordTip(str(i), "c", "t") for i in range(7)]
+        self.assertEqual(daily_tip(tips, "1970-01-01").word, "0")
+        self.assertEqual(daily_tip(tips, "1970-01-09").word, "1")   # 8일 % 7
+        self.assertEqual(daily_tip(tips, "2026-12-02"), daily_tip(tips, "2026-12-02"))
+        self.assertIsNone(daily_tip([], "2026-12-02"))
+
+    def test_server_copy_matches_web(self):
+        self.assertTrue(parse_tips(self.SERVER_CSV.read_text(encoding="utf-8")))
+        if not self.WEB_CSV.exists():
+            self.skipTest("web/ 이 없는 환경 (서버 이미지)")
+        self.assertEqual(self.SERVER_CSV.read_text(encoding="utf-8"), self.WEB_CSV.read_text(encoding="utf-8"))
+
+
 class StudyPageTest(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
@@ -111,6 +138,22 @@ class StudyPageTest(unittest.TestCase):
         self.assertIn(">go<", html)                      # 빈도 순위 1번이 첫 카드
         self.assertIn("1일차 완료", html)
         self.assertIn('src="/static/study.js"', html)
+        self.assertEqual(html.count('class="study-input"'), 20)   # 카드마다 따라 쓰기 칸 2개 (JS 가 보이게 함)
+        self.assertIn("오늘의 TIP", html)
+        self.assertIn('class="tip-word"', html)
+
+    def test_complete_then_go_to_exam(self):
+        html, day_no, word_ids = self.page(self.alice)
+        response = self.alice.post("/study/complete", data={"day_no": day_no, "word_id": word_ids, "next": "exam"})
+        self.assertEqual(response.headers["Location"], "/exam")
+        self.assertEqual(self.query("SELECT COUNT(*) FROM study_records")[0][0], 10)
+        # 이미 완료한 일차를 다시 내면 시험이 아니라 암기 화면으로 (안내를 보이게)
+        response = self.alice.post("/study/complete", data={"day_no": day_no, "word_id": word_ids, "next": "exam"})
+        self.assertEqual(response.headers["Location"], "/study")
+        # 정해진 값 말고는 무시한다
+        _html, day_no, word_ids = self.page(self.alice)
+        response = self.alice.post("/study/complete", data={"day_no": day_no, "word_id": word_ids, "next": "https://example.com"})
+        self.assertEqual(response.headers["Location"], "/study")
 
     def test_complete_records_history_and_advances(self):
         response, word_ids = self.complete(self.alice)
