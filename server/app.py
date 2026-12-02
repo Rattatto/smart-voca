@@ -38,6 +38,9 @@ def create_app() -> Flask:
     for blueprint in (auth.bp, home.bp, study.bp, exam.bp, stats.bp, word_routes.bp, settings.bp):
         app.register_blueprint(blueprint)
 
+    # Betty 를 누르면 나오는 대사 (_betty.html 의 data-taps). 바뀌지 않는 값이라 전역으로 한 번만 넣는다
+    app.jinja_env.globals["betty_tap_lines"] = [{"mood": line.mood, "message": line.message} for line in betty.TAP_LINES]
+
     @app.context_processor
     def inject_betty():
         """모든 화면 한켠의 Betty (설정서 §8). 로그인 전 화면에는 없다.

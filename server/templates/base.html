@@ -3,6 +3,7 @@
 <!-- 파일 위치: server/templates/base.html -->
 <!-- 2026-12-02 변경 (ADR-030): 초록 머리말 → Pages 판과 같은 돌판 hero + 바닥글. 메뉴는 <details> 라 JS 없이 펼쳐진다 -->
 <!-- 2026-12-02 변경: 본문 끝에 Betty(_betty.html). 넓은 화면은 오른쪽 아래 고정, 좁은 화면은 본문 아래 (style.css) -->
+<!-- 2026-12-02 변경: Betty 를 block betty 로 감싸 암기 화면은 오늘의 TIP 아래에 따로 둔다. betty.js 로 대사 바꾸기·누르면 반응 -->
 <html lang="ko">
 <head>
   <meta charset="utf-8">
@@ -49,8 +50,9 @@
       {% endfor %}
     {% endwith %}
     {% block content %}{% endblock %}
-    {% include "_betty.html" %}
+    {% block betty %}{% include "_betty.html" %}{% endblock %}
   </main>
+  <script src="/static/betty.js"></script>
 
   <footer class="site-footer">
     <div class="wrap">

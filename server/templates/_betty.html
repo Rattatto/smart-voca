@@ -1,9 +1,13 @@
 {# 2026-12-02 - Smart Voca - 화면 한켠의 말하는 캐릭터 Betty: 표정 이미지 + 말풍선. base.html 에서 include. 파일 위치: server/templates/_betty.html #}
 {# betty 는 app.py 의 컨텍스트 프로세서(평소)나 라우트(시험 결과)가 넘긴다. 규칙: Betty 설정서 §8 #}
 {# 이미지 주소는 "/ 로 시작하는 문자열 그대로 써서 nginx 하위 경로 고쳐 쓰기가 적용되게 한다 (R-04) #}
+{# 2026-12-02 변경 (설정서 §8.4): 말풍선은 role="status" 라 betty.js 가 바꾼 대사를 화면 읽기 프로그램도 읽는다.
+   캐릭터는 버튼이라 누르면 betty.js 가 data-taps 의 반응 대사 중 하나를 말한다. JS 가 없으면 그림만 보인다 #}
 {% if betty %}
-  <aside class="betty betty-{{ betty.mood }}" aria-label="도우미 Betty">
-    <p class="betty-bubble">{{ betty.message }}</p>
-    <img class="betty-image" src="/static/character/betty_{{ betty.mood }}.webp" alt="" width="306" height="480">
+  <aside class="betty betty-{{ betty.mood }}" aria-label="도우미 Betty" data-taps="{{ betty_tap_lines | tojson | forceescape }}">
+    <p class="betty-bubble" role="status" aria-live="polite">{{ betty.message }}</p>
+    <button class="betty-button" type="button" aria-label="Betty 누르기">
+      <img class="betty-image" src="/static/character/betty_{{ betty.mood }}.webp" alt="" width="306" height="480">
+    </button>
   </aside>
 {% endif %}

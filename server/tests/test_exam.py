@@ -346,10 +346,15 @@ class ExamPageTest(unittest.TestCase):
         for position, (number, word_id, *_rest) in enumerate(questions, start=1):
             word, meaning = self.word(word_id)
             html = self.answer(html, number, "zzz" if position == 1 else word.upper())   # 1번만 틀린다, 대소문자 무시
+            # 카드에는 결과 표시만, 반응 대사는 Betty 가 말한다 (Betty 설정서 §8.4)
             if position == 1:
-                self.assertIn(f"오답. 정답: {word} ({meaning})", html)
+                self.assertIn(f"✗ 정답: {word} ({meaning})", html)
+                self.assertIn(f"아쉬워요! 정답은 {word} ({meaning}) 예요.", html)
+                self.assertIn("betty_cheer.webp", html)
             else:
-                self.assertIn("정답입니다", html)
+                self.assertIn("✓ 정답", html)
+                self.assertIn("정답이에요! 잘했어요.", html)
+                self.assertIn("betty_happy.webp", html)
             self.assertEqual(self.query("SELECT COUNT(*) FROM exam_answers")[0][0], 0)   # 문제마다 저장하지 않는다
             fields = MultiDict(self.hidden_fields(html))
             if position < len(questions):
@@ -375,7 +380,7 @@ class ExamPageTest(unittest.TestCase):
         html = self.answer(html, number, next(option for option in options if option != meaning))
         self.assertIn("is-picked-wrong", html)
         self.assertIn("is-answer", html)
-        self.assertIn("오답", html)
+        self.assertIn("아쉬워요! 정답은", html)
 
     def test_short_answer_page_has_no_answer(self):
         html, _exam_no, questions = self.take(self.alice, count=5, direction="en_ko", format="short")

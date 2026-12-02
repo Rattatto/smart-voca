@@ -235,7 +235,6 @@ input[aria-invalid="true"] { border-color: var(--wrong); }
 .study-mark { font-weight: 700; font-size: 1.2rem; text-align: center; }
 .study-input.state-correct + .study-mark { color: var(--correct); }
 .study-input.state-wrong + .study-mark { color: var(--wrong); }
-.study-status { min-height: 1.5em; margin: 0; font-weight: 600; color: var(--secondary); }
 /* 예문 빈칸 (ADR-031): 예문 줄 안에 칸을 넣는다. 칸 폭은 정답 길이(size)에 맞춘다 */
 .study-round { margin-bottom: 12px; }
 .study-round[hidden] { display: none; }
@@ -251,7 +250,9 @@ input[aria-invalid="true"] { border-color: var(--wrong); }
 .study-done-list { margin: 0 0 12px; padding-left: 20px; columns: 2; text-align: left; }
 .study-done-list[hidden] { display: none; }
 /* 오늘의 TIP: 흰 카드, 귤색 점 라벨 */
-.tip-card { position: sticky; top: 16px; padding: 18px 20px; }
+/* 옆 칸: 오늘의 TIP + Betty 를 함께 따라 내려오게 묶는다 */
+.study-side { position: sticky; top: 16px; display: grid; gap: 16px; min-width: 0; }
+.tip-card { padding: 18px 20px; }
 .tip-label { margin: 0; color: var(--primary); font-weight: 600; }
 .tip-label::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--tangerine); margin-right: 8px; vertical-align: middle; }
 .tip-word { margin: 8px 0 0; font-size: 1.15rem; font-weight: 700; }
@@ -311,7 +312,16 @@ button.exam-option:not(:disabled):hover { border-color: var(--secondary); backgr
 /* ---------- Betty (말하는 캐릭터, _betty.html) ---------- */
 /* 기본(휴대폰·보통 화면): 본문 맨 아래에 캐릭터 + 오른쪽 말풍선. 본문을 가리지 않는다 */
 .betty { display: flex; align-items: flex-end; gap: 4px; margin: 28px 0 0; }
-.betty-image { order: 1; width: 96px; height: auto; flex: none; }
+/* 캐릭터는 버튼: 누르면 betty.js 가 반응 대사를 말한다 */
+.betty-button { order: 1; flex: none; display: block; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; cursor: pointer; }
+.betty-button:hover { background: none; }
+.betty-button:focus-visible { outline: 3px solid var(--secondary); outline-offset: 4px; border-radius: 12px; }
+.betty-button:active .betty-image { transform: translateY(3px) scale(0.97); }
+.betty-image { display: block; width: 96px; height: auto; transition: transform 0.12s; }
+/* 대사가 바뀔 때 말풍선이 살짝 튄다 */
+.betty.is-talking .betty-bubble { animation: betty-pop 0.25s ease-out; }
+@keyframes betty-pop { from { transform: scale(0.92); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .betty.is-talking .betty-bubble { animation: none; } .betty-image { transition: none; } }
 .betty-bubble {
   order: 2;
   position: relative;
@@ -336,13 +346,23 @@ button.exam-option:not(:disabled):hover { border-color: var(--secondary); backgr
    화면 오른쪽 아래 구석은 눈에 안 띄어서(사용자 확인 261202) 본문 가장자리 기준(50% + 본문 절반 + 간격)으로 붙인다 */
 @media (min-width: 1360px) {
   .betty { position: fixed; top: 140px; left: calc(50% + 456px); z-index: 5; flex-direction: column; align-items: center; width: 200px; margin: 0; }
-  .betty-image { order: 2; width: 160px; }
+  .betty-button { order: 2; }
+  .betty-image { width: 160px; }
   .betty-bubble { order: 1; margin: 0 0 6px; }
   .betty-bubble::before, .betty-bubble::after { left: auto; right: 36px; bottom: -12px; border-right-color: transparent; }
   .betty-bubble::before { bottom: -15px; right: 35px; border-top-color: var(--secondary); }
   .betty-bubble::after { border-top-color: var(--card); }
   .betty-done .betty-bubble::before { border-top-color: var(--tangerine); border-right-color: transparent; }
 }
+
+/* 암기 화면: Betty 를 오늘의 TIP 아래에 둔다 (고정 위치 대신 옆 칸 안). 말풍선은 캐릭터 위, 꼬리는 아래 */
+.study-side .betty { position: static; flex-direction: column; align-items: center; width: auto; margin: 0; }
+.study-side .betty-button { order: 2; }
+.study-side .betty-image { width: 140px; }
+.study-side .betty-bubble { order: 1; align-self: stretch; margin: 0 0 6px; text-align: center; }
+.study-side .betty-bubble::before, .study-side .betty-bubble::after { left: 50%; right: auto; bottom: -12px; margin-left: -6px; border-right-color: transparent; border-top-color: var(--card); }
+.study-side .betty-bubble::before { bottom: -15px; margin-left: -7px; border-top-color: var(--secondary); }
+.study-side .betty-done .betty-bubble::before { border-top-color: var(--tangerine); }
 
 /* ---------- 바닥글 (돌판) ---------- */
 .site-footer { margin-top: 48px; background: var(--slate); color: var(--footer-text); padding: 24px 0; font-size: 0.85rem; }
@@ -352,6 +372,6 @@ button.exam-option:not(:disabled):hover { border-color: var(--secondary); backgr
 @media (max-width: 640px) {
   .hero { padding: 20px 0 18px; }
   .study-layout { grid-template-columns: 1fr; }
-  .tip-card { position: static; }   /* 따라 쓰기가 핵심이라 카드를 먼저, TIP 은 아래 (web study.css 와 같음) */
+  .study-side { position: static; }   /* 따라 쓰기가 핵심이라 카드를 먼저, TIP·Betty 는 아래 (web study.css 와 같음) */
   .study-done-list { columns: 1; }
 }

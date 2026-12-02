@@ -6,6 +6,7 @@
 # 2026-12-02 변경 (ADR-030): 한 문제씩 보여 주고 답하면 바로 채점 결과를 보여 준다 (/exam/answer, /exam/next).
 #   회차 상태(문항·보기·낸 답)는 계속 숨은 값으로 왕복하고, 저장은 마지막 /exam/submit 에서 한 번만 한다 (ADR-029 그대로)
 # 2026-12-02 변경: 결과 화면의 Betty 가 오늘 본 회차면 점수에 반응하고, 오늘 일정이 끝났으면 done (Betty 설정서 §8)
+# 2026-12-02 변경: 한 문제를 답하면 정답/오답 반응을 카드 대신 Betty 가 말한다 (answer_line, 설정서 §8.4)
 
 import random
 from dataclasses import dataclass
@@ -13,7 +14,7 @@ from dataclasses import dataclass
 from flask import Blueprint, abort, flash, g, redirect, render_template, request
 
 import clock
-from domain.betty import daily_line, exam_result_line
+from domain.betty import answer_line, daily_line, exam_result_line
 from domain.exam_builder import (
     CHOICE_OPTION_COUNT, DIRECTION_OPTIONS, FORMAT_OPTIONS, build_questions, pick_exam_words, resolve_count, resolve_option,
 )
@@ -178,6 +179,8 @@ def _render_step(exam_no: int, items: list[ExamItem], item: ExamItem, *, answere
         "exam_take.html", exam_no=exam_no, items=items, item=item, position=position, total=len(items),
         requested=requested, word=word, answered=answered or word is None, result=result, next_item=next_item,
         prompt=prompt_text(item.direction, word["word"], word["meaning"]) if word is not None else None,
+        # 답한 직후에는 Betty 가 정답/오답에 반응한다. 아니면 평소 대사(컨텍스트 프로세서)
+        **({"betty": answer_line(result.is_correct, word["word"], word["meaning"])} if result is not None else {}),
     )
 
 

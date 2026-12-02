@@ -73,8 +73,9 @@
             <input type="text" value="{{ item.answer }}" disabled>
           </label>
         {% endif %}
-        <p class="exam-feedback {% if result.is_correct %}correct{% else %}wrong{% endif %}" role="status">
-          {% if result.is_correct %}정답입니다{% else %}오답. 정답: {{ word['word'] }} ({{ word['meaning'] }}){% endif %}
+        {# 정답/오답 반응은 Betty 가 말한다 (routes/exam.py answer_line). 카드에는 결과 표시만 남긴다 #}
+        <p class="exam-feedback {% if result.is_correct %}correct{% else %}wrong{% endif %}">
+          {% if result.is_correct %}✓ 정답{% else %}✗ 정답: {{ word['word'] }} ({{ word['meaning'] }}){% endif %}
         </p>
       {% endif %}
     {% endif %}

@@ -3,19 +3,24 @@
 # 2026-12-02 - Smart Voca - Betty 표정·대사 규칙과 오늘 진행 상황 조회 테스트
 # 파일 위치: server/tests/test_betty.py
 # 2026-12-02 추가: 화면 연결 (모든 화면 한켠, 시험 결과 점수 반응, 지난 회차)
+# 2026-12-02 추가: 시험 정답/오답 반응, 누르면 반응 대사, 암기 화면은 TIP 아래 (설정서 §8.4)
 
+import json
 import os
+import re
 import sys
 import tempfile
 import unittest
+from html import unescape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import clock  # noqa: E402
 import db  # noqa: E402
+from domain import betty  # noqa: E402
 from domain.betty import (  # noqa: E402
-    MOOD_CHEER, MOOD_DEFAULT, MOOD_DONE, MOOD_HAPPY, daily_line, exam_result_line, is_day_done,
+    MOOD_CHEER, MOOD_DEFAULT, MOOD_DONE, MOOD_HAPPY, answer_line, daily_line, exam_result_line, is_day_done,
 )
 from repositories import users, words  # noqa: E402
 from repositories.daily_status import load_daily_status  # noqa: E402
@@ -50,6 +55,12 @@ class BettyRuleTest(unittest.TestCase):
         self.assertEqual(exam_result_line(10, 10, studied_today=True).mood, MOOD_DONE)
         self.assertEqual(exam_result_line(0, 10, studied_today=True).mood, MOOD_DONE)
         self.assertIn("100점", exam_result_line(10, 10, studied_today=True).message)
+
+    def test_answer_line_reacts_and_tells_answer_when_wrong(self):
+        self.assertEqual(answer_line(True, "go", "가다").mood, MOOD_HAPPY)
+        wrong = answer_line(False, "go", "가다")
+        self.assertEqual(wrong.mood, MOOD_CHEER)
+        self.assertIn("go (가다)", wrong.message)
 
     def test_exam_result_with_no_questions(self):
         self.assertEqual(exam_result_line(0, 0, studied_today=False).mood, MOOD_CHEER)
@@ -167,6 +178,30 @@ class BettyPageTest(unittest.TestCase):
     def test_other_pages_show_betty_too(self):
         for path in ("/study", "/exam", "/stats", "/words", "/settings"):
             self.assertIn('class="betty betty-default"', self.page(path), path)
+
+    def test_betty_is_tappable_with_reaction_lines(self):
+        # 누르면 반응 대사 (설정서 §8.4): 캐릭터는 버튼, 대사 목록은 data-taps, 대사를 바꾸는 betty.js
+        html = self.page("/")
+        self.assertIn('class="betty-button" type="button"', html)
+        self.assertIn('src="/static/betty.js"', html)
+        taps = re.search(r'data-taps="([^"]*)"', html).group(1)
+        lines = json.loads(unescape(taps))
+        self.assertEqual(len(lines), len(betty.TAP_LINES))
+        self.assertTrue(all(line["mood"] in betty.MOODS and line["message"] for line in lines))
+        self.assertIn('role="status"', html)   # 바뀐 대사를 화면 읽기 프로그램이 읽는다
+
+    def test_study_page_puts_betty_under_tip(self):
+        # 암기 화면은 Betty 가 본문 끝이 아니라 오늘의 TIP 아래 옆 칸에 한 번만 나온다
+        html = self.page("/study")
+        self.assertEqual(html.count('class="betty '), 1)
+        side = html[html.index('class="study-side"'):]
+        self.assertLess(side.index("tip-card"), side.index('class="betty '))
+        self.assertNotIn("study-status", html)   # 안내 문구는 카드 대신 Betty 가 말한다
+
+    def test_other_pages_keep_betty_after_content(self):
+        html = self.page("/stats")
+        self.assertEqual(html.count('class="betty '), 1)
+        self.assertNotIn("study-side", html)
 
     def test_login_page_has_no_betty(self):
         html = self.app.test_client().get("/login").get_data(as_text=True)

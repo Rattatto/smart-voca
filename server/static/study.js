@@ -4,6 +4,7 @@
 // 규칙: 빈칸 2개, 첫 칸이 맞아야 둘째 칸이 열린다. 대소문자·앞뒤 공백 무시. 둘 다 맞으면 잠시 뒤 다음 카드.
 // 2026-12-02 (ADR-031): 예문 빈칸 모드. 1회차 예문을 맞히면 잠깐 쉬었다가 2회차 예문(.study-round)을 아래에 보여 준다.
 //   각 칸의 정답은 input 의 data-answer (예문 모드는 예문 속 모양 그대로, 예: happened).
+// 2026-12-02: 안내 문구(오답, 한 번 더, 학습 완료)는 카드 대신 Betty 가 표정과 함께 말한다 (betty.js 의 window.Betty.say)
 // JS 가 없으면 이 파일이 아무것도 하지 않아 카드 목록 + 뜻 보기 + 완료 버튼이 그대로 보인다.
 (() => {
   const deck = document.getElementById('study-deck')
@@ -14,6 +15,9 @@
   const NEXT_CARD_DELAY_MS = 700   // 완료 표시를 잠깐 보여 준 뒤 넘어간다 (웹과 같음)
   const NEXT_ROUND_DELAY_MS = 1000 // 예문 1회차를 맞힌 뒤 뜸을 들였다가 2회차 예문을 낸다 (ADR-031)
   let doneCount = 0
+
+  // Betty 가 없으면(betty.js 를 못 읽음) 조용히 넘어간다
+  const say = (message, mood) => { if (window.Betty) window.Betty.say(message, mood) }
 
   // 서버 채점(normalize_answer)과 같게: 앞뒤 공백 제거, 안쪽 공백 한 칸, 소문자
   const normalize = (text) => text.trim().split(/\s+/).join(' ').toLowerCase()
@@ -58,7 +62,6 @@
 
   function setupCard(card, index) {
     const inputs = Array.from(card.querySelectorAll('.study-input'))
-    const status = card.querySelector('.study-status')
     const typeBox = card.querySelector('.study-type')
     let current = 0   // 지금 쓰는 칸. 앞 칸이 맞아야 다음 칸으로 간다
 
@@ -74,7 +77,8 @@
 
     function finishCard() {
       card.classList.add('is-done')
-      status.textContent = index + 1 < cards.length ? '학습 완료! 다음 카드로 넘어갑니다' : '학습 완료!'
+      if (index + 1 < cards.length) say('학습 완료! 다음 카드로 넘어가요.', 'happy')
+      else say(`오늘 단어 ${cards.length}개 학습 완료! 완료를 누르고 시험도 봐요.`, 'happy')
       doneCount += 1
       updateProgress()
       setTimeout(() => (index + 1 < cards.length ? show(index + 1) : finish()), NEXT_CARD_DELAY_MS)
@@ -85,14 +89,14 @@
       const round = next.closest('.study-round')
       const reveal = () => {
         if (round) round.hidden = false
-        status.textContent = ''
         next.disabled = false
         next.focus()
       }
       if (round && round.hidden) {
-        status.textContent = '좋아요! 같은 예문을 한 번 더 써 보세요'
+        say('좋아요! 같은 예문을 한 번 더 써 보세요.', 'happy')
         setTimeout(reveal, NEXT_ROUND_DELAY_MS)
       } else {
+        say('좋아요! 한 번 더 써 볼까요?', 'happy')
         reveal()
       }
     }
@@ -104,7 +108,7 @@
         const state = judge(input.value, input.dataset.answer)
         mark(input, state)
         if (state !== 'correct') {
-          status.textContent = state === 'wrong' ? '철자를 다시 확인해 보세요' : ''
+          if (state === 'wrong') say('철자를 다시 확인해 보세요. 흐린 글자를 그대로 따라 써요!', 'cheer')
           return
         }
         input.disabled = true
