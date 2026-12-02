@@ -11,10 +11,21 @@
 - **한 줄 설명**: 영어 일상 대화에 쓰이는 동사 위주의 단어를 매일 노출하고 시험으로 복습하는 웹 브라우저 단어장 앱(PWA) (모토: "동사만 알아도 대박이다")
 - **작성자**: 학생 본인
 - **리포지토리**: `Rattatto/smart-voca` (**공개**, 2026-11-25). 브랜치 `main` (웹·문서), `android` (앱). 공개 전 이력은 `Rattatto/smart-voca-private` (비공개 보관, 사용 안 함)
-- **상태**: 웹 앱 개발 중 (2026-11-25 결정, `ai-agent/claude/261125_웹전환/261125_웹전환계획서.md`). 안드로이드 앱은 `android` 브랜치에서 함께 유지
+- **상태**: 기말 과제 제출본 = **Flask 서버 앱 (`server/`)**, 학교 서버에 Docker 로 배포 (2026-11-25 결정, `ai-agent/claude/261125_기말과제/261125_서버전환계획서.md`, ADR-019~021). 이전 단계의 브라우저 PWA (`web/`, GitHub Pages) 는 참고용으로 유지. 안드로이드 앱은 `android` 브랜치에서 함께 유지
 - **성격**: 학교 수업 과제
 
-### 기술 스택 (2026-11-25 웹 전환, ADR-014~016 초안)
+### 기술 스택 — 제출용 서버 앱 (2026-11-25 서버 전환, ADR-019~021)
+
+| 레이어 | 기술 |
+|--------|------|
+| 언어 | Python 3.13 |
+| 서버 | Flask 3.1 (Jinja2 템플릿), gunicorn (워커 2) |
+| 화면 | 서버 렌더링 HTML + 바닐라 JS (`server/static/`). CDN·웹 글꼴 금지 (서버 인터넷 차단) |
+| DB | SQLite 한 파일. 위치는 환경변수 `DB_PATH` (서버 `/data/voca.db`). 첫 실행 때 테이블 자동 생성 |
+| 배포 | 리포 루트 `Dockerfile` → 학교 서버 https://project.aisw.tedso.kr/2026/voca-260418/ . 점검 워크플로 `.github/workflows/docker-check.yml` (수정 금지) |
+| 설계 문서 | 요구사항 `ai-agent/claude/update/261125_요구사항명세서.md`, 아키텍처 `ai-agent/claude/update/261202_아키텍처설계서.md`, 데이터 `ai-agent/claude/update/261125_데이터설계서.md` |
+
+### 기술 스택 — 참고용 PWA `web/` (2026-11-25 웹 전환, ADR-014~016)
 
 | 레이어 | 기술 |
 |--------|------|
@@ -29,7 +40,7 @@
 
 | 브랜치 | 작업 폴더 | 내용 |
 |--------|-----------|------|
-| `main` | `C:\dev\smart-voca` | 웹 앱 (`web/`) + **모든 문서** |
+| `main` | `C:\dev\smart-voca` | 서버 앱 (`server/`, 제출본) + 웹 앱 (`web/`) + **모든 문서** |
 | `android` | `C:\dev\smart-voca-android` (git worktree) | 안드로이드 앱 코드 (Kotlin, Compose, Room). `android-final` 태그에서 시작 |
 
 - 한 저장소의 두 브랜치를 두 폴더에 동시에 꺼내 둔 구조다 (`git worktree list` 로 확인). 브랜치를 바꿔 가며 전환하지 않는다.
@@ -67,7 +78,9 @@ SDLC 단계별 산출물(§2), AI 에이전트 협업 지침(§3), 파일 관리
 │   ├── uploads/                  # 외부 참고자료 (강의자료, 논문, 레퍼런스)
 │   └── scripts/                  # 프로젝트 전용 스크립트
 ├── lecture/                      # 일일 프로젝트 진행 요약 (날짜별 섹션으로 누적)
-├── web/                          # 웹 앱 소스 (Vite + React + TypeScript). main 브랜치
+├── Dockerfile                    # 학교 서버 배포 이미지 (server/ 만 넣는다)
+├── server/                       # 제출용 Flask 앱: app.py, domain/ (규칙), repositories/ (SQL), routes/ (화면), templates/, static/, seed/, tests/
+├── web/                          # 참고용 PWA 소스 (Vite + React + TypeScript). main 브랜치
 │   ├── public/                   # 정적 파일 (function_words.csv 등)
 │   └── src/                      # domain/ (규칙), data/ (DB·저장소), ui/ (화면)
 └── data/                         # 데이터 (용량 큰 원본은 커밋하지 않음)
@@ -114,6 +127,24 @@ SDLC 단계별 산출물(§2), AI 에이전트 협업 지침(§3), 파일 관리
 
 ## 테스트 및 배포
 
+### 서버 앱 (`server/`, 제출본)
+
+모든 명령은 `server/` 에서 실행한다. 가상환경은 `server/.venv`.
+
+| 목적 | 명령 |
+|------|------|
+| 의존성 설치 | `.venv\Scripts\pip install -r requirements.txt` |
+| 테스트 | `.venv\Scripts\python -m unittest discover tests` |
+| 개발 서버 | `.venv\Scripts\python app.py` (http://127.0.0.1:8080) |
+| 이미지 빌드 | 리포 루트에서 `docker build -t smart-voca .` |
+| 배포 점검 | push 하면 `docker-check.yml` 이 학교 서버와 같은 조건(인터넷 차단, UID 10001, `/2026/voca-check/` 하위 경로)으로 띄워 본다 |
+
+- **주소 규칙 (R-04)**: 앱은 `/` 기준으로 만든다. 앞단 nginx 가 `href="/`, `action="/`, `src="/`, `fetch("/` 문자열을 하위 경로로 고쳐 쓰므로, 주소는 항상 `"/..."` 문자열 그대로 쓰고 변수로 조립하지 않는다.
+- **상태 금지**: gunicorn 워커가 2개라 서버 메모리에 화면 상태를 두지 않는다. DB 나 폼 값으로만 넘긴다.
+- **시간대**: 컨테이너는 UTC. 날짜·시각은 `server/clock.py` 로 한국 시각을 만든다.
+
+### 참고용 PWA (`web/`)
+
 모든 명령은 `web/` 에서 실행한다. 컨테이너를 쓰지 않으므로 호스트(개발 PC)에서 직접 빌드한다.
 
 | 목적 | 명령 |
@@ -129,6 +160,17 @@ SDLC 단계별 산출물(§2), AI 에이전트 협업 지침(§3), 파일 관리
 - **타입 설정 분리**: 앱 코드는 `tsconfig.app.json` (Node API 사용 불가), 테스트는 `tsconfig.test.json` (Node 타입 허용). 앱 코드에서 `node:fs` 등을 쓰면 타입 검사에서 막힌다.
 - **날짜 함정**: 날짜는 `YYYY-MM-DD` 문자열로 다루고 계산은 `web/src/domain/localDate.ts` 도우미만 쓴다. JS `Date` 를 직접 비교하면 시간대 때문에 하루가 밀릴 수 있다.
 - **캐시 함정**: 브라우저 데이터 삭제나 시크릿 모드에서는 IndexedDB 기록이 사라진다. PWA 적용 후에는 서비스 워커 캐시 때문에 새 버전이 바로 안 보일 수 있다 (강력 새로고침 또는 탭 재시작).
+
+## 요구사항 ID 추적
+
+과제 「소프트웨어 요건」의 ID(`VOCA-FR-nnn`, `VOCA-NFR-nnn`, `VOCA-SUB-nnn`)를 그대로 쓰고, 요구사항 → 설계 → 코드 → 테스트 → 커밋까지 같은 ID 로 따라갈 수 있게 한다.
+
+1. **명세서가 기준**: `ai-agent/claude/update/261125_요구사항명세서.md` 에 기본 18개(FR-001~004, 011~014, 021~026, 031~034)와 도전 ID 를 모두 적고, 상태(✅ 구현 · 🔶 일부 · ⬜ 예정)를 표시한다. 빠진 ID 가 없어야 한다.
+2. **설계 문서**: 아키텍처 설계서의 라우트·모듈 표에 담당 ID 를 적는다.
+3. **코드·테스트**: 파일 헤더 설명과 테스트 이름·주석에 ID 를 적는다 (예: `test_csv_import.py` → VOCA-FR-003).
+4. **커밋 메시지**: 끝에 ID 를 괄호로 붙인다. 예: `feat: 가중 출제·채점 시험 화면 (VOCA-FR-021~026) (#18)`
+5. **README**: "구현한 요구사항" 표를 명세서 상태와 같게 유지한다.
+6. **기능을 끝내면**: 명세서 상태 → README 표 → 작업 일지 순으로 갱신하고, 제출 전에 `ai-agent/scripts/export_submission_docs.py --all` 로 `docs/` 를 최신판으로 내보낸다 (이전 판은 `docs/old/`).
 
 ## 코드 작성 규칙
 
