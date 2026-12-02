@@ -130,7 +130,7 @@ class AddressRuleTest(AppTestCase):
     """R-04: 호스트를 쓰지 않고, 속성은 따옴표로 감싸고, 주소는 / 로 시작한다."""
 
     def test_pages_follow_address_rules(self):
-        for path in ("/", "/words", "/settings", "/words?q=go"):
+        for path in ("/", "/words", "/settings", "/words?q=go", "/study"):
             html = self.client.get(path).get_data(as_text=True)
             self.assertNotIn("localhost", html, path)
             self.assertIsNone(re.search(r"\b(href|src|action)=[^\"']", html), path)

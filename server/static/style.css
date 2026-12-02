@@ -114,3 +114,22 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .stack-form .card { margin-bottom: 0; }
 .stack-form .choice { flex-direction: row; }
 .form-actions { align-items: center; margin-bottom: 16px; }
+
+/* 암기 카드 (VOCA-FR-012) */
+.study-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 8px; }
+.study-head h1 { margin: 0; }
+.study-card { text-align: center; padding: 28px 24px 32px; }
+.study-meta { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0 0 12px; }
+.study-count { color: var(--muted); font-size: 0.9rem; }
+.badge { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: 0.8rem; }
+.badge-new { background: #e3efe6; color: #24513a; }
+.badge-review { background: #f3e7d3; color: #6b4a1e; }
+.badge-wrong { background: #f6e1dc; color: var(--danger); }
+.study-word { font-size: 2.4rem; font-weight: 700; margin: 8px 0 16px; letter-spacing: 0.01em; }
+.study-answer summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.study-meaning { font-size: 1.3rem; margin: 12px 0 8px; }
+.study-example { font-style: italic; margin: 8px 0 2px; }
+.study-nav { display: flex; justify-content: center; gap: 12px; margin-bottom: 16px; }
+.study-nav[hidden] { display: none; }
+.study-complete { text-align: center; }
+.button:disabled { opacity: 0.4; cursor: default; }
