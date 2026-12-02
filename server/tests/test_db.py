@@ -52,6 +52,28 @@ class MigrationTest(unittest.TestCase):
         self.assertIn("correct_answer", self.columns("exam_answers"))
         self.assertIn("idx_exam_answers_user_exam", indexes)
 
+    def test_legacy_v0_database_from_first_submission_upgrades(self):
+        # 1차 제출 커밋 e8e34b3 의 뼈대 DB: user_version 0, freq_rank 없는 words 표 (261202 학교 서버 503 원인)
+        with closing(sqlite3.connect(self.db_path)) as connection:
+            connection.executescript("""
+                CREATE TABLE words (id INTEGER PRIMARY KEY AUTOINCREMENT, word TEXT NOT NULL UNIQUE,
+                    meaning TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')));
+                CREATE TABLE study_records (id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    word_id INTEGER NOT NULL REFERENCES words(id) ON DELETE CASCADE, day_no INTEGER NOT NULL,
+                    studied_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')));
+                CREATE TABLE exam_answers (id INTEGER PRIMARY KEY AUTOINCREMENT, exam_no INTEGER NOT NULL,
+                    word_id INTEGER NOT NULL REFERENCES words(id) ON DELETE CASCADE, question_format TEXT NOT NULL,
+                    direction TEXT NOT NULL, is_correct INTEGER NOT NULL,
+                    answered_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')));
+            """)
+
+        db.init_db(self.db_path)
+
+        with closing(sqlite3.connect(self.db_path)) as connection:
+            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], db.SCHEMA_VERSION)
+        self.assertIn("freq_rank", self.columns("words"))
+        self.assertIn("user_id", self.columns("exam_answers"))
+
     def test_users_table_has_hash_column_only(self):
         # VOCA-FR-042: 평문 비밀번호 열이 없다
         db.init_db(self.db_path)

@@ -136,11 +136,29 @@ def connect(db_path: Path) -> Iterator[sqlite3.Connection]:
         connection.close()
 
 
+# 버전 관리 이전(1주차 뼈대, 1차 제출 e8e34b3) DB: user_version 이 0 인데 words 표가 옛 모양으로 이미 있다.
+# 그대로 SCHEMA_V1 을 돌리면 CREATE TABLE IF NOT EXISTS 가 옛 표를 남겨 두어 freq_rank 인덱스에서 기동이 실패한다.
+# 그 판은 단어를 넣는 기능이 없어 표가 비어 있으므로 옛 표를 지우고 v1 부터 새로 만든다 (데이터 설계서 §1)
+LEGACY_V0_RESET = """
+DROP TABLE IF EXISTS study_records;
+DROP TABLE IF EXISTS exam_answers;
+DROP TABLE IF EXISTS words;
+"""
+
+
+def _is_legacy_v0(connection: sqlite3.Connection) -> bool:
+    """버전 0 인데 freq_rank 열이 없는 words 표가 있으면 버전 관리 이전 DB 다."""
+    columns = [row[1] for row in connection.execute("PRAGMA table_info(words)")]
+    return bool(columns) and "freq_rank" not in columns
+
+
 def init_db(db_path: Path) -> None:
     """DB 파일이 없으면 만들고, 스키마를 최신 버전까지 올린다. 여러 번 불러도 안전하다."""
     db_path.parent.mkdir(parents=True, exist_ok=True)
     with connect(db_path) as connection:
         version = connection.execute("PRAGMA user_version").fetchone()[0]
+        if version == 0 and _is_legacy_v0(connection):
+            connection.executescript(LEGACY_V0_RESET)
         while version < SCHEMA_VERSION:
             connection.executescript(MIGRATIONS[version])
             version += 1
