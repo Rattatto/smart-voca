@@ -119,6 +119,29 @@ class CsvImportRouteTest(AppTestCase):
         self.upload("영단어,뜻\nGo,가다\n")
         self.assertEqual(self.query("SELECT id FROM words WHERE word = 'go'")[0][0], go_id)
 
+    def test_bulk_import_2000_rows_and_reimport(self):
+        # 261202 1차 자동 검토 FR-003 "2,000개 일괄 등록·중복 처리" 확인용.
+        # 철자는 영문자만 허용하므로 번호를 a~z 문자열로 바꿔 서로 다른 2,000개를 만든다
+        def letters(number):
+            text = ""
+            for _ in range(3):
+                number, remainder = divmod(number, 26)
+                text = chr(ord("a") + remainder) + text
+            return "bulk" + text
+
+        before = self.query("SELECT COUNT(*) FROM words")[0][0]
+        rows = [f"{letters(index)},뜻{index}" for index in range(2000)]
+        rows += ["bulkaaa,다른 뜻", "Go,가다"]  # 파일 안 중복 1개(합침) + 이미 있는 임시 동사 1개(뜻 갱신)
+        page = self.upload("영단어,뜻\n" + "\n".join(rows) + "\n").get_data(as_text=True)
+        self.assertEqual(self.query("SELECT COUNT(*) FROM words")[0][0], before + 2000)
+        self.assertRegex(page, r"새로 등록: <strong>2000</strong>")
+        self.assertEqual(self.query("SELECT meaning FROM words WHERE word = 'bulkaaa'"), [("뜻0; 다른 뜻",)])
+
+        # 같은 파일을 다시 올려도 단어가 늘지 않는다 (모두 뜻 갱신)
+        page = self.upload("영단어,뜻\n" + "\n".join(rows) + "\n").get_data(as_text=True)
+        self.assertEqual(self.query("SELECT COUNT(*) FROM words")[0][0], before + 2000)
+        self.assertRegex(page, r"새로 등록: <strong>0</strong>")
+
     def test_missing_columns_saves_nothing(self):
         before = self.query("SELECT COUNT(*) FROM words")[0][0]
         page = self.upload("word,level\nzebra,basic\n").get_data(as_text=True)
