@@ -55,3 +55,6 @@ __pycache__/
 
 # 개인 보관용 (시연 계정 정보 등, 261202 추가). 공개 저장소라 절대 커밋하지 않는다
 ai-agent/private/
+
+# 로컬 실행용 배치 파일 (Claude Code 세션 열기, 261202 추가)
+start-claude.bat
