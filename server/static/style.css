@@ -2,6 +2,7 @@
 /* 파일 위치: server/static/style.css */
 /* 2026-12-02 변경 (ADR-030): Pages 판(web/src/index.css, layout.css, study.css)과 같은 팔레트·돌판 hero·돌판 바닥글로 바꿈.
    클래스 이름은 그대로 두고 색과 모양만 바꿔, 템플릿을 덜 고치게 했다. 인터넷 차단이라 웹 글꼴은 쓰지 않는다 */
+/* 2026-12-02 변경: Betty 말풍선 캐릭터 스타일 추가 (Betty 설정서 §8.3) */
 
 /* 색 값은 web/src/index.css :root 와 같다 (귤·시나몬·코코아). 이름도 웹과 같게 두어 옮겨 오기 쉽게 한다 */
 :root {
@@ -298,6 +299,42 @@ button.exam-option:not(:disabled):hover { border-color: var(--secondary); backgr
 .stat-table-wrap { overflow-x: auto; }
 .stat-table td, .stat-table th { white-space: nowrap; }
 .stat-rate { min-width: 3em; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------- Betty (말하는 캐릭터, _betty.html) ---------- */
+/* 기본(휴대폰·보통 화면): 본문 맨 아래에 캐릭터 + 오른쪽 말풍선. 본문을 가리지 않는다 */
+.betty { display: flex; align-items: flex-end; gap: 4px; margin: 28px 0 0; }
+.betty-image { order: 1; width: 96px; height: auto; flex: none; }
+.betty-bubble {
+  order: 2;
+  position: relative;
+  margin: 0 0 40px;
+  padding: 10px 14px;
+  border: 2px solid var(--secondary);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  box-shadow: 0 2px 0 var(--line);
+}
+/* 말풍선 꼬리: 왼쪽 아래(캐릭터 쪽). 테두리색 삼각형 위에 흰 삼각형을 겹친다 */
+.betty-bubble::before, .betty-bubble::after { content: ""; position: absolute; left: -12px; bottom: 12px; border: 6px solid transparent; }
+.betty-bubble::before { border-right-color: var(--secondary); border-width: 7px; left: -15px; bottom: 11px; }
+.betty-bubble::after { border-right-color: var(--card); }
+.betty-done .betty-bubble { border-color: var(--tangerine); }
+.betty-done .betty-bubble::before { border-right-color: var(--tangerine); }
+
+/* 넓은 화면: 본문(880px) 오른쪽 바로 옆, hero 아래 높이에 고정. 말풍선은 캐릭터 위.
+   화면 오른쪽 아래 구석은 눈에 안 띄어서(사용자 확인 261202) 본문 가장자리 기준(50% + 본문 절반 + 간격)으로 붙인다 */
+@media (min-width: 1360px) {
+  .betty { position: fixed; top: 140px; left: calc(50% + 456px); z-index: 5; flex-direction: column; align-items: center; width: 200px; margin: 0; }
+  .betty-image { order: 2; width: 160px; }
+  .betty-bubble { order: 1; margin: 0 0 6px; }
+  .betty-bubble::before, .betty-bubble::after { left: auto; right: 36px; bottom: -12px; border-right-color: transparent; }
+  .betty-bubble::before { bottom: -15px; right: 35px; border-top-color: var(--secondary); }
+  .betty-bubble::after { border-top-color: var(--card); }
+  .betty-done .betty-bubble::before { border-top-color: var(--tangerine); border-right-color: transparent; }
+}
 
 /* ---------- 바닥글 (돌판) ---------- */
 .site-footer { margin-top: 48px; background: var(--slate); color: var(--footer-text); padding: 24px 0; font-size: 0.85rem; }

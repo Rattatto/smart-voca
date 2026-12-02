@@ -2,7 +2,9 @@
 # -*- coding: utf-8 -*-
 # 2026-12-02 - Smart Voca - Betty 표정·대사 규칙과 오늘 진행 상황 조회 테스트
 # 파일 위치: server/tests/test_betty.py
+# 2026-12-02 추가: 화면 연결 (모든 화면 한켠, 시험 결과 점수 반응, 지난 회차)
 
+import os
 import sys
 import tempfile
 import unittest
@@ -10,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import clock  # noqa: E402
 import db  # noqa: E402
 from domain.betty import (  # noqa: E402
     MOOD_CHEER, MOOD_DEFAULT, MOOD_DONE, MOOD_HAPPY, daily_line, exam_result_line, is_day_done,
@@ -18,6 +21,7 @@ from repositories import users, words  # noqa: E402
 from repositories.daily_status import load_daily_status  # noqa: E402
 
 TODAY = "2026-12-02"
+PASSWORD = "password123"
 
 
 class BettyRuleTest(unittest.TestCase):
@@ -109,6 +113,89 @@ class DailyStatusTest(unittest.TestCase):
         self.assertFalse(self.status().studied_today)
         self.assertFalse(self.status().examined_today)
         self.assertTrue(self.status(self.other_id).studied_today)
+
+
+class BettyPageTest(unittest.TestCase):
+    """화면 연결: 모든 화면 한켠의 Betty, 시험 결과 화면의 점수 반응."""
+
+    def setUp(self):
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.db_path = Path(self.temp_dir.name) / "voca.db"
+        os.environ["DB_PATH"] = str(self.db_path)
+        import app as app_module
+        self.app = app_module.create_app()
+        self.client = self.app.test_client()
+        self.client.post("/signup", data={"username": "alice", "password": PASSWORD, "password_confirm": PASSWORD})
+        with db.connect(self.db_path) as connection:
+            self.user_id = connection.execute("SELECT id FROM users WHERE username = 'alice'").fetchone()[0]
+            self.word_ids = [row[0] for row in connection.execute("SELECT id FROM words ORDER BY id LIMIT 10")]
+
+    def tearDown(self):
+        os.environ.pop("DB_PATH", None)
+        self.temp_dir.cleanup()
+
+    def add_study_today(self):
+        with db.connect(self.db_path) as connection:
+            connection.execute(
+                "INSERT INTO study_records (user_id, word_id, day_no, studied_at) VALUES (?, ?, 1, ?)",
+                (self.user_id, self.word_ids[0], clock.timestamp_kst()),
+            )
+
+    def add_exam(self, exam_no, correct_count, answered_at=None):
+        answered_at = answered_at or clock.timestamp_kst()
+        rows = [
+            (self.user_id, exam_no, word_id, int(index < correct_count), answered_at)
+            for index, word_id in enumerate(self.word_ids)
+        ]
+        with db.connect(self.db_path) as connection:
+            connection.executemany(
+                "INSERT INTO exam_answers (user_id, exam_no, word_id, question_format, direction, is_correct,"
+                " user_answer, correct_answer, answered_at) VALUES (?, ?, ?, 'short', 'en_ko', ?, 'a', 'a', ?)",
+                rows,
+            )
+
+    def page(self, path):
+        response = self.client.get(path)
+        self.assertEqual(response.status_code, 200)
+        return response.get_data(as_text=True)
+
+    def test_home_shows_default_betty(self):
+        html = self.page("/")
+        self.assertIn('src="/static/character/betty_default.webp"', html)   # R-04: "/ 로 시작
+        self.assertIn("오늘 단어, 같이 외워 볼까요?", html)
+
+    def test_other_pages_show_betty_too(self):
+        for path in ("/study", "/exam", "/stats", "/words", "/settings"):
+            self.assertIn('class="betty betty-default"', self.page(path), path)
+
+    def test_login_page_has_no_betty(self):
+        html = self.app.test_client().get("/login").get_data(as_text=True)
+        self.assertNotIn('class="betty', html)
+
+    def test_home_shows_done_after_study_and_exam_today(self):
+        self.add_study_today()
+        self.add_exam(1, 5)
+        html = self.page("/")
+        self.assertIn("betty_done.webp", html)
+        self.assertIn("오늘 일정 끝!", html)
+
+    def test_exam_result_reacts_to_score_without_study(self):
+        self.add_exam(1, 9)
+        self.add_exam(2, 3)
+        self.assertIn("betty_happy.webp", self.page("/exam/1"))
+        self.assertIn("betty_cheer.webp", self.page("/exam/2"))
+
+    def test_exam_result_is_done_after_today_study(self):
+        self.add_study_today()
+        self.add_exam(1, 3)
+        self.assertIn("betty_done.webp", self.page("/exam/1"))
+
+    def test_old_exam_result_shows_daily_line(self):
+        # 지난 회차를 다시 열면 점수 반응(happy) 대신 평소 대사
+        self.add_exam(1, 10, answered_at="2026-01-01 10:00:00")
+        html = self.page("/exam/1")
+        self.assertIn("betty_default.webp", html)
+        self.assertNotIn("betty_happy.webp", html)
 
 
 if __name__ == "__main__":

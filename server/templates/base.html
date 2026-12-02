@@ -2,6 +2,7 @@
 <!-- 2026-11-25 - Smart Voca - 공통 틀: 돌판 hero(메뉴 버튼: 홈·암기·시험·통계·단어·설정, 로그인 계정·로그아웃), 알림 메시지, 돌판 바닥글. 주소는 / 로 시작, 속성은 따옴표 (R-04) -->
 <!-- 파일 위치: server/templates/base.html -->
 <!-- 2026-12-02 변경 (ADR-030): 초록 머리말 → Pages 판과 같은 돌판 hero + 바닥글. 메뉴는 <details> 라 JS 없이 펼쳐진다 -->
+<!-- 2026-12-02 변경: 본문 끝에 Betty(_betty.html). 넓은 화면은 오른쪽 아래 고정, 좁은 화면은 본문 아래 (style.css) -->
 <html lang="ko">
 <head>
   <meta charset="utf-8">
@@ -48,6 +49,7 @@
       {% endfor %}
     {% endwith %}
     {% block content %}{% endblock %}
+    {% include "_betty.html" %}
   </main>
 
   <footer class="site-footer">

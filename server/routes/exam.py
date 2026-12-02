@@ -5,6 +5,7 @@
 # 흐름: 아키텍처 설계서 §5.2. 문항은 폼 숨은 값(단어 id, 방향, 형식)으로 왕복하고 정답은 채점 때 DB 에서 읽는다 (ADR-024)
 # 2026-12-02 변경 (ADR-030): 한 문제씩 보여 주고 답하면 바로 채점 결과를 보여 준다 (/exam/answer, /exam/next).
 #   회차 상태(문항·보기·낸 답)는 계속 숨은 값으로 왕복하고, 저장은 마지막 /exam/submit 에서 한 번만 한다 (ADR-029 그대로)
+# 2026-12-02 변경: 결과 화면의 Betty 가 오늘 본 회차면 점수에 반응하고, 오늘 일정이 끝났으면 done (Betty 설정서 §8)
 
 import random
 from dataclasses import dataclass
@@ -12,11 +13,13 @@ from dataclasses import dataclass
 from flask import Blueprint, abort, flash, g, redirect, render_template, request
 
 import clock
+from domain.betty import daily_line, exam_result_line
 from domain.exam_builder import (
     CHOICE_OPTION_COUNT, DIRECTION_OPTIONS, FORMAT_OPTIONS, build_questions, pick_exam_words, resolve_count, resolve_option,
 )
 from domain.grading import DIRECTIONS, FORMAT_CHOICE, FORMATS, grade, prompt_text
 from domain.settings_rules import DIRECTION_CHOICES, FORMAT_CHOICES, SETTING_SPECS
+from repositories import daily_status
 from repositories import exams as exams_repo
 from repositories import settings as settings_repo
 from repositories import study as study_repo
@@ -131,6 +134,7 @@ def exam_submit():
 def exam_result(exam_no: int):
     with open_db() as connection:
         rows = exams_repo.exam_answers(connection, g.user["id"], exam_no)
+        status = daily_status.load_daily_status(connection, g.user["id"])
     if not rows:
         abort(404)   # 없는 회차이거나 다른 계정의 회차
     items = [
@@ -146,9 +150,15 @@ def exam_result(exam_no: int):
         for number, row in enumerate(rows, start=1)
     ]
     correct = sum(item["is_correct"] for item in items)
+    taken_at = rows[-1]["answered_at"]
+    # 지난 회차를 다시 열었으면 점수 반응 대신 평소 대사 (오늘 회차일 때만 "방금 본 시험")
+    if taken_at.startswith(clock.today_kst()):
+        betty = exam_result_line(correct, len(items), status.studied_today)
+    else:
+        betty = daily_line(status.studied_today, status.examined_today)
     return render_template(
         "exam_result.html", exam_no=exam_no, items=items, correct=correct, total=len(items),
-        wrong_items=[item for item in items if not item["is_correct"]], taken_at=rows[-1]["answered_at"],
+        wrong_items=[item for item in items if not item["is_correct"]], taken_at=taken_at, betty=betty,
     )
 
 

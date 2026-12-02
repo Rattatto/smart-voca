@@ -2,16 +2,18 @@
 # -*- coding: utf-8 -*-
 # 2026-11-25 - Smart Voca - Flask 앱 생성: 비밀키·DB 준비·첫 실행 적재, 화면 라우트(Blueprint) 등록
 # 파일 위치: server/app.py
+# 2026-12-02 변경: 모든 화면에 Betty 표정·대사를 넘기는 컨텍스트 프로세서 (Betty 설정서 §8)
 # 구조: 라우트(routes/) → 도메인(domain/)·저장소(repositories/) → db.py. 상세: 261202_아키텍처설계서.md (ADR-023)
 
 import os
 import secrets
 from datetime import timedelta
 
-from flask import Flask, flash, redirect
+from flask import Flask, flash, g, redirect
 
 import db
-from repositories import words
+from domain import betty
+from repositories import daily_status, words
 from routes import auth, exam, home, settings, stats, study, words as word_routes
 
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024   # 학교 서버 업로드 한도와 같게
@@ -35,6 +37,18 @@ def create_app() -> Flask:
     # auth 를 먼저 등록한다: 로그인 필수 검사(before_app_request)가 모든 화면 앞에서 돈다
     for blueprint in (auth.bp, home.bp, study.bp, exam.bp, stats.bp, word_routes.bp, settings.bp):
         app.register_blueprint(blueprint)
+
+    @app.context_processor
+    def inject_betty():
+        """모든 화면 한켠의 Betty (설정서 §8). 로그인 전 화면에는 없다.
+
+        render_template 에 betty 를 직접 넘기면(시험 결과) 그 값이 이 값보다 우선한다.
+        """
+        if g.get("user") is None:
+            return {"betty": None}
+        with db.connect(app.config["DB_PATH"]) as connection:
+            status = daily_status.load_daily_status(connection, g.user["id"])
+        return {"betty": betty.daily_line(status.studied_today, status.examined_today)}
 
     @app.errorhandler(413)
     def upload_too_large(_error):
