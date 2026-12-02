@@ -8,7 +8,7 @@ see,verb,보다,Nice to see you again!,다시 만나서 반가워!,6,basic
 know,verb,알다,Do you know where the station is?,역이 어디 있는지 알아?,7,basic
 think,verb,생각하다,I think we should leave a bit earlier.,우리 조금 더 일찍 떠나는 게 좋을 것 같아.,8,basic
 want,verb,원하다,Do you want something to drink?,마실 것 좀 줄까?,9,basic
-say,verb,말하다,,,10,basic
+say,verb,말하다,What did you say? I couldn't hear you.,뭐라고 했어? 잘 못 들었어.,10,basic
 tell,verb,말해 주다,Tell me what happened yesterday.,어제 무슨 일이 있었는지 말해 줘.,11,basic
 give,verb,주다,Can you give me a hand with these bags?,이 가방들 좀 들어 줄래?,12,basic
 find,verb,"찾다, 발견하다",I can't find my keys anywhere.,열쇠를 어디에서도 못 찾겠어.,13,basic
@@ -22,100 +22,100 @@ need,verb,필요하다,I need a break. Let's stop for a while.,좀 쉬어야겠�
 feel,verb,느끼다,I feel tired after the long meeting.,긴 회의 끝나고 나니 피곤해.,21,basic
 leave,verb,"떠나다, 두고 가다",We should leave before it gets dark.,어두워지기 전에 떠나는 게 좋겠어.,22,basic
 put,verb,"놓다, 두다",Please put your bag over there.,가방은 저쪽에 놔 주세요.,23,basic
-mean,verb,의미하다,,,24,basic
+mean,verb,의미하다,What does this word mean?,이 단어는 무슨 뜻이야?,24,basic
 keep,verb,"계속하다, 간직하다",Keep the change.,잔돈은 가지세요.,25,basic
 let,verb,하게 해 주다,Let me know if you need anything.,뭐 필요하면 알려 줘.,26,basic
 help,verb,돕다,Thanks for your help.,도와줘서 고마워.,27,basic
 talk,verb,이야기하다,Can we talk later?,나중에 얘기할 수 있을까?,28,basic
-turn,verb,"돌다, 돌리다",,,29,basic
+turn,verb,"돌다, 돌리다",Turn left at the next corner.,다음 모퉁이에서 왼쪽으로 돌아.,29,basic
 start,verb,시작하다,The movie is about to start.,영화가 곧 시작해.,30,basic
 show,verb,보여 주다,Can you show me how to use this?,이거 어떻게 쓰는지 보여 줄래?,31,basic
 hear,verb,"듣다, 들리다",I didn't hear you. Could you repeat that?,못 들었어. 다시 말해 줄래?,32,basic
 play,verb,"놀다, 경기하다",Do you want to play tennis this weekend?,이번 주말에 테니스 칠래?,33,basic
 run,verb,달리다,I run every morning before work.,나는 출근 전에 매일 아침 달리기를 해.,34,basic
 move,verb,"움직이다, 이사하다",We're going to move to a new apartment.,우리 새 아파트로 이사 갈 거야.,35,basic
-like,verb,좋아하다,,,36,basic
+like,verb,좋아하다,I really like your new haircut.,새로 한 머리 정말 마음에 들어.,36,basic
 live,verb,살다,Where do you live now?,지금 어디 살아?,37,basic
-believe,verb,믿다,,,38,basic
+believe,verb,믿다,I can't believe it's already December.,벌써 12월이라니 믿을 수가 없어.,38,basic
 bring,verb,가져오다,Don't forget to bring your umbrella.,우산 가져가는 거 잊지 마.,39,basic
-eat,verb,먹다,,,40,basic
+eat,verb,먹다,Let's eat out tonight.,오늘 저녁은 밖에서 먹자.,40,basic
 happen,verb,"일어나다, 생기다",What happened to your phone?,네 휴대폰 어떻게 된 거야?,41,intermediate
 write,verb,"쓰다, 적다",Could you write your name here?,여기에 이름 써 줄래?,42,intermediate
-sit,verb,앉다,,,43,intermediate
-stand,verb,서다,,,44,intermediate
-lose,verb,"잃어버리다, 지다",,,45,intermediate
+sit,verb,앉다,Please sit down and make yourself at home.,앉아서 편하게 있어.,43,intermediate
+stand,verb,서다,We had to stand in line for an hour.,우리는 한 시간 동안 줄을 서야 했어.,44,intermediate
+lose,verb,"잃어버리다, 지다",Be careful not to lose your ticket.,표 잃어버리지 않게 조심해.,45,intermediate
 pay,verb,돈을 내다,I'll pay for lunch today.,오늘 점심은 내가 낼게.,46,intermediate
 meet,verb,만나다,Nice to meet you!,만나서 반가워!,47,intermediate
 learn,verb,배우다,I'm learning to cook Italian food.,이탈리아 음식 요리를 배우고 있어.,48,intermediate
 change,verb,바꾸다,Can we change the time of the meeting?,회의 시간 바꿀 수 있을까?,49,intermediate
 understand,verb,이해하다,I don't understand. Can you explain it again?,잘 모르겠어. 다시 설명해 줄래?,50,intermediate
-watch,verb,"지켜보다, 시청하다",,,51,intermediate
-follow,verb,따라가다,,,52,intermediate
+watch,verb,"지켜보다, 시청하다",Do you want to watch a movie tonight?,오늘 밤에 영화 볼래?,51,intermediate
+follow,verb,따라가다,Follow me. I'll show you the way.,나 따라와. 길 알려 줄게.,52,intermediate
 stop,verb,멈추다,Please stop talking for a second.,잠깐만 말 좀 멈춰 줘.,53,intermediate
 speak,verb,(언어를) 말하다,Do you speak English?,영어 할 줄 알아?,54,intermediate
 read,verb,읽다,I like to read before bed.,나는 자기 전에 책 읽는 걸 좋아해.,55,intermediate
 spend,verb,(돈·시간을) 쓰다,I spend too much money on coffee.,커피에 돈을 너무 많이 써.,56,intermediate
 grow,verb,"자라다, 키우다",My kids grow so fast.,우리 아이들이 정말 빨리 자라.,57,intermediate
-open,verb,열다,,,58,intermediate
-walk,verb,걷다,,,59,intermediate
-win,verb,이기다,,,60,intermediate
+open,verb,열다,Can you open the window a little?,창문 좀 조금 열어 줄래?,58,intermediate
+walk,verb,걷다,I usually walk to work.,나는 보통 걸어서 출근해.,59,intermediate
+win,verb,이기다,I hope our team will win tonight.,오늘 밤 우리 팀이 이기면 좋겠어.,60,intermediate
 remember,verb,기억하다,I don't remember her name.,그녀 이름이 기억 안 나.,61,intermediate
 buy,verb,사다,Where did you buy that jacket?,그 재킷 어디서 샀어?,62,intermediate
-wait,verb,기다리다,,,63,intermediate
-send,verb,보내다,,,64,intermediate
-decide,verb,결정하다,,,65,intermediate
-sleep,verb,자다,,,66,intermediate
-drink,verb,마시다,,,67,intermediate
-cook,verb,요리하다,,,68,intermediate
-wear,verb,"입다, 착용하다",,,69,intermediate
-choose,verb,고르다,,,70,intermediate
-forget,verb,잊다,,,71,intermediate
-carry,verb,들고 다니다,,,72,intermediate
-catch,verb,잡다,,,73,intermediate
-close,verb,닫다,,,74,intermediate
-drive,verb,운전하다,,,75,intermediate
-visit,verb,방문하다,,,76,intermediate
-sell,verb,팔다,,,77,intermediate
-finish,verb,끝내다,,,78,intermediate
-worry,verb,걱정하다,,,79,intermediate
+wait,verb,기다리다,Can you wait here for a minute?,여기서 잠깐 기다려 줄래?,63,intermediate
+send,verb,보내다,I'll send you the photos later.,사진은 나중에 보내 줄게.,64,intermediate
+decide,verb,결정하다,I can't decide what to order.,뭘 주문할지 못 정하겠어.,65,intermediate
+sleep,verb,자다,I couldn't sleep well last night.,어젯밤에 잠을 잘 못 잤어.,66,intermediate
+drink,verb,마시다,I drink coffee every morning.,나는 매일 아침 커피를 마셔.,67,intermediate
+cook,verb,요리하다,Who's going to cook tonight?,오늘 저녁은 누가 요리할 거야?,68,intermediate
+wear,verb,"입다, 착용하다",What should I wear to the party?,파티에 뭘 입고 가야 할까?,69,intermediate
+choose,verb,고르다,You can choose any seat you want.,원하는 자리 아무 데나 골라도 돼.,70,intermediate
+forget,verb,잊다,Don't forget to call your mom.,엄마한테 전화하는 거 잊지 마.,71,intermediate
+carry,verb,들고 다니다,I always carry a water bottle with me.,나는 항상 물병을 들고 다녀.,72,intermediate
+catch,verb,잡다,Run! We can still catch the bus.,뛰어! 아직 버스 잡을 수 있어.,73,intermediate
+close,verb,닫다,"Could you close the door, please?",문 좀 닫아 줄래?,74,intermediate
+drive,verb,운전하다,Do you drive to work?,회사에 차를 운전해서 가?,75,intermediate
+visit,verb,방문하다,I'm going to visit my parents this weekend.,이번 주말에 부모님 댁에 찾아뵐 거야.,76,intermediate
+sell,verb,팔다,They sell great sandwiches here.,여기는 맛있는 샌드위치를 팔아.,77,intermediate
+finish,verb,끝내다,I need to finish this report by Friday.,금요일까지 이 보고서를 끝내야 해.,78,intermediate
+worry,verb,걱정하다,Don't worry. Everything will be fine.,걱정 마. 다 잘될 거야.,79,intermediate
 love,verb,사랑하다,I love this song!,이 노래 정말 좋아!,80,intermediate
-explain,verb,설명하다,,,81,advanced
-agree,verb,동의하다,,,82,advanced
-allow,verb,허락하다,,,83,advanced
-suggest,verb,제안하다,,,84,advanced
-borrow,verb,빌리다,,,85,advanced
-lend,verb,빌려주다,,,86,advanced
-prefer,verb,더 좋아하다,,,87,advanced
-recommend,verb,추천하다,,,88,advanced
-mention,verb,언급하다,,,89,advanced
-expect,verb,"기대하다, 예상하다",,,90,advanced
-avoid,verb,피하다,,,91,advanced
-apologize,verb,사과하다,,,92,advanced
-complain,verb,불평하다,,,93,advanced
-invite,verb,초대하다,,,94,advanced
-prepare,verb,준비하다,,,95,advanced
-imagine,verb,상상하다,,,96,advanced
-describe,verb,묘사하다,,,97,advanced
-compare,verb,비교하다,,,98,advanced
-admit,verb,인정하다,,,99,advanced
-deny,verb,부인하다,,,100,advanced
-refuse,verb,거절하다,,,101,advanced
-promise,verb,약속하다,,,102,advanced
-deliver,verb,배달하다,,,103,advanced
-recover,verb,회복하다,,,104,advanced
-delay,verb,미루다,,,105,advanced
-cancel,verb,취소하다,,,106,advanced
-arrange,verb,"마련하다, 정리하다",,,107,advanced
-handle,verb,"다루다, 처리하다",,,108,advanced
-manage,verb,"해내다, 관리하다",,,109,advanced
-encourage,verb,격려하다,,,110,advanced
-persuade,verb,설득하다,,,111,advanced
-guess,verb,추측하다,,,112,advanced
-realize,verb,깨닫다,,,113,advanced
-notice,verb,알아차리다,,,114,advanced
-celebrate,verb,축하하다,,,115,advanced
-rely,verb,의지하다,,,116,advanced
-appreciate,verb,고마워하다,,,117,advanced
-hesitate,verb,망설이다,,,118,advanced
-convince,verb,확신시키다,,,119,advanced
-solve,verb,해결하다,,,120,advanced
+explain,verb,설명하다,Can you explain how this works?,이거 어떻게 되는 건지 설명해 줄래?,81,advanced
+agree,verb,동의하다,I agree with you.,네 말에 동의해.,82,advanced
+allow,verb,허락하다,My parents won't allow me to stay out late.,부모님이 늦게까지 밖에 있는 걸 허락하지 않으셔.,83,advanced
+suggest,verb,제안하다,I suggest we take a taxi.,택시를 타는 게 어떨까 해.,84,advanced
+borrow,verb,빌리다,Can I borrow your pen?,펜 좀 빌려도 될까?,85,advanced
+lend,verb,빌려주다,Could you lend me some money?,돈 좀 빌려줄 수 있어?,86,advanced
+prefer,verb,더 좋아하다,I prefer tea to coffee.,나는 커피보다 차가 더 좋아.,87,advanced
+recommend,verb,추천하다,Can you recommend a good restaurant?,괜찮은 식당 추천해 줄래?,88,advanced
+mention,verb,언급하다,Did she mention the meeting?,그녀가 회의 얘기를 했어?,89,advanced
+expect,verb,"기대하다, 예상하다",I didn't expect to see you here!,여기서 너를 볼 줄은 몰랐어!,90,advanced
+avoid,verb,피하다,Let's leave early to avoid traffic.,차 막히는 걸 피하려면 일찍 출발하자.,91,advanced
+apologize,verb,사과하다,I apologize for being late.,늦어서 죄송합니다.,92,advanced
+complain,verb,불평하다,Don't complain. It could be worse.,불평하지 마. 더 나쁠 수도 있었어.,93,advanced
+invite,verb,초대하다,I want to invite you to my birthday party.,내 생일 파티에 너를 초대하고 싶어.,94,advanced
+prepare,verb,준비하다,I need to prepare for tomorrow's interview.,내일 면접 준비를 해야 해.,95,advanced
+imagine,verb,상상하다,Can you imagine living without a phone?,휴대폰 없이 사는 거 상상할 수 있어?,96,advanced
+describe,verb,묘사하다,Can you describe what he looks like?,그 사람이 어떻게 생겼는지 묘사해 줄래?,97,advanced
+compare,verb,비교하다,Let's compare prices before we buy.,사기 전에 가격을 비교해 보자.,98,advanced
+admit,verb,인정하다,"I have to admit, you were right.","인정할게, 네 말이 맞았어.",99,advanced
+deny,verb,부인하다,He didn't deny it.,그는 그걸 부인하지 않았어.,100,advanced
+refuse,verb,거절하다,I can't refuse such a nice offer.,이렇게 좋은 제안은 거절할 수 없지.,101,advanced
+promise,verb,약속하다,I promise I won't be late again.,다시는 늦지 않겠다고 약속할게.,102,advanced
+deliver,verb,배달하다,Do you deliver to this area?,이 동네도 배달해 주나요?,103,advanced
+recover,verb,회복하다,I hope you recover soon.,빨리 회복하길 바라.,104,advanced
+delay,verb,미루다,We had to delay our trip because of the rain.,비 때문에 여행을 미뤄야 했어.,105,advanced
+cancel,verb,취소하다,I need to cancel my reservation.,예약을 취소해야 해요.,106,advanced
+arrange,verb,"마련하다, 정리하다",I'll arrange a meeting for next week.,다음 주로 회의를 마련할게.,107,advanced
+handle,verb,"다루다, 처리하다","Don't worry, I can handle it.","걱정 마, 내가 처리할 수 있어.",108,advanced
+manage,verb,"해내다, 관리하다",Can you manage on your own?,혼자서 해낼 수 있겠어?,109,advanced
+encourage,verb,격려하다,My friends always encourage me.,친구들은 항상 나를 격려해 줘.,110,advanced
+persuade,verb,설득하다,I tried to persuade him to come with us.,그가 우리랑 같이 가도록 설득해 봤어.,111,advanced
+guess,verb,추측하다,Guess what? I got the job!,맞혀 봐! 나 취업했어!,112,advanced
+realize,verb,깨닫다,I didn't realize it was so late.,이렇게 늦은 줄 몰랐어.,113,advanced
+notice,verb,알아차리다,Did you notice anything different about me?,나 뭐 달라진 거 눈치챘어?,114,advanced
+celebrate,verb,축하하다,Let's celebrate your promotion tonight!,오늘 밤에 네 승진을 축하하자!,115,advanced
+rely,verb,의지하다,You can always rely on me.,언제든 나한테 의지해도 돼.,116,advanced
+appreciate,verb,고마워하다,I really appreciate your help.,도와줘서 정말 고마워.,117,advanced
+hesitate,verb,망설이다,Don't hesitate to call me.,망설이지 말고 전화해.,118,advanced
+convince,verb,확신시키다,How can I convince you it's true?,그게 사실이라고 어떻게 확신시켜 줄 수 있을까?,119,advanced
+solve,verb,해결하다,We need to solve this problem together.,이 문제는 우리가 같이 해결해야 해.,120,advanced

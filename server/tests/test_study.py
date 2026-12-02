@@ -120,6 +120,15 @@ class ExampleBlankRuleTest(unittest.TestCase):
         rounds = typing_rounds("go", [("We went home.", None), ("Let's go.", None), ("Go now.", None)])
         self.assertEqual([r.answer for r in rounds], ["go", "Go"])     # 빈칸을 못 만든 예문은 건너뜀
 
+    def test_every_starter_verb_has_blankable_example(self):
+        # 임시 동사 120개 모두 예문 빈칸으로 학습한다 (예문이 빠지거나 단어가 예문에 없으면 실패)
+        import csv
+        seed = Path(__file__).resolve().parent.parent / "seed" / "starter_verbs.csv"
+        rows = list(csv.DictReader(seed.open(encoding="utf-8")))
+        self.assertEqual(len(rows), 120)
+        missing = [r["word"] for r in rows if not (r["example_ko"] and blank_example(r["word"], r["example_en"]))]
+        self.assertEqual(missing, [])
+
     def test_no_usable_example_means_word_typing(self):
         self.assertEqual(typing_rounds("say", [(None, None)]), [])
 
@@ -196,7 +205,9 @@ class StudyPageTest(unittest.TestCase):
         self.assertIn('class="tip-word"', html)
 
     def test_example_blank_cards(self):
-        # VOCA-FR-012, ADR-031: 예문이 있는 9개는 예문 빈칸 2회, 예문이 없는 say 는 영단어 빈칸 2개
+        # VOCA-FR-012, ADR-031: 예문이 있는 9개는 예문 빈칸 2회, 예문이 없는 단어(say 예문을 지움)는 영단어 빈칸 2개
+        with closing(sqlite3.connect(self.db_path)) as connection, connection:
+            connection.execute("UPDATE words SET example_en = NULL, example_ko = NULL WHERE word = 'say'")
         html, _day_no, _word_ids = self.page(self.alice)
         self.assertEqual(html.count("study-input-inline"), 18)
         self.assertEqual(html.count('class="study-round"'), 18)
