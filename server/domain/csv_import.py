@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # 2026-11-25 - Smart Voca - 단어 CSV 해석, 행 검증, 파일 안 중복 합치기 (VOCA-FR-003)
-# 파일 위치: server/csv_import.py
+# 파일 위치: server/domain/csv_import.py (261202 server/ 에서 이동, ADR-023)
 # 규칙 상세: ai-agent/claude/update/261125_요구사항명세서.md §4.2~4.3
 
 import csv

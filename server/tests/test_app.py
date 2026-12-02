@@ -51,7 +51,7 @@ class FirstRunTest(AppTestCase):
     def test_tables_created_on_first_run(self):
         names = {row[0] for row in self.query("SELECT name FROM sqlite_master WHERE type = 'table'")}
         self.assertTrue({"words", "study_records", "exam_answers", "settings"} <= names)
-        self.assertEqual(self.query("PRAGMA user_version")[0][0], 1)
+        self.assertEqual(self.query("PRAGMA user_version")[0][0], 2)
 
     def test_starter_verbs_seeded_once(self):
         self.assertEqual(self.query("SELECT COUNT(*) FROM words")[0][0], STARTER_COUNT)

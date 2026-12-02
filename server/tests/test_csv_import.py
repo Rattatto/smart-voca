@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from csv_import import CsvFormatError, decode_csv_bytes, merge_meanings, parse_word_csv  # noqa: E402
+from domain.csv_import import CsvFormatError, decode_csv_bytes, merge_meanings, parse_word_csv  # noqa: E402
 
 
 class HeaderTest(unittest.TestCase):

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# 2026-11-25 - Smart Voca - SQLite 연결과 첫 실행 시 테이블 자동 생성 (VOCA-NFR-002, VOCA-NFR-003)
+# 2026-11-25 - Smart Voca - SQLite 연결과 첫 실행 시 테이블 자동 생성·버전 변환 (VOCA-NFR-002, VOCA-NFR-003)
 # 파일 위치: server/db.py
 
 import os
@@ -15,7 +15,7 @@ DEFAULT_DB_PATH = Path(__file__).resolve().parent / "data" / "voca.db"
 
 # 스키마 버전 (PRAGMA user_version). 테이블을 바꿀 때는 숫자를 올리고
 # MIGRATIONS 에 "이전 버전 → 새 버전" 단계를 추가한다. 상세: 261125_데이터설계서.md
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 SCHEMA_V1 = """
 CREATE TABLE IF NOT EXISTS words (
@@ -52,8 +52,19 @@ CREATE TABLE IF NOT EXISTS settings (
 );
 """
 
-# 버전 0(빈 DB) → 1. 이후 버전이 생기면 {1: "ALTER TABLE ..."} 처럼 이어 붙인다
-MIGRATIONS = {0: SCHEMA_V1}
+# 1 → 2 (261202, 아키텍처 설계서 §4): 시험 결과 화면에 내 답과 그때의 정답을 보여 주고,
+# 일차·오답·통계 조회를 빠르게 한다. ALTER TABLE ADD COLUMN 은 기존 행을 NULL 로 두므로 데이터가 그대로 남는다
+SCHEMA_V2 = """
+ALTER TABLE exam_answers ADD COLUMN user_answer TEXT;
+ALTER TABLE exam_answers ADD COLUMN correct_answer TEXT;
+CREATE INDEX IF NOT EXISTS idx_study_records_word_id ON study_records (word_id);
+CREATE INDEX IF NOT EXISTS idx_study_records_day_no ON study_records (day_no);
+CREATE INDEX IF NOT EXISTS idx_exam_answers_word_id ON exam_answers (word_id);
+CREATE INDEX IF NOT EXISTS idx_exam_answers_exam_no ON exam_answers (exam_no);
+"""
+
+# 키 = 지금 버전, 값 = 다음 버전으로 올리는 SQL. 새 버전은 {2: "..."} 처럼 이어 붙인다
+MIGRATIONS = {0: SCHEMA_V1, 1: SCHEMA_V2}
 
 
 def resolve_db_path() -> Path:
@@ -92,14 +103,3 @@ def init_db(db_path: Path) -> None:
             # PRAGMA 는 ? 자리표시자를 받지 않는다. 값은 코드 안의 정수라 안전하다
             connection.execute(f"PRAGMA user_version = {version}")
 
-
-def get_setting(connection: sqlite3.Connection, key: str) -> str | None:
-    row = connection.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
-    return row["value"] if row else None
-
-
-def set_setting(connection: sqlite3.Connection, key: str, value: str) -> None:
-    connection.execute(
-        "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-        (key, value),
-    )

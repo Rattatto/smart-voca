@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # 2026-11-25 - Smart Voca - 단어 등록·수정·삭제·검색·일괄 등록·첫 실행 적재 (VOCA-FR-001~004)
-# 파일 위치: server/word_repository.py
+# 파일 위치: server/repositories/words.py (261202 server/word_repository.py 에서 이동, ADR-023)
 # 규칙 상세: ai-agent/claude/update/261125_데이터설계서.md §3
 
 import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
 
-import db
-from csv_import import WordItem, decode_csv_bytes, normalize_word, parse_word_csv
+import clock
+from domain.csv_import import WordItem, decode_csv_bytes, normalize_word, parse_word_csv
+from repositories import settings as settings_repo
 
 PAGE_SIZE = 50
-STARTER_CSV_PATH = Path(__file__).resolve().parent / "seed" / "starter_verbs.csv"
+STARTER_CSV_PATH = Path(__file__).resolve().parent.parent / "seed" / "starter_verbs.csv"
 STARTER_SEEDED_KEY = "starter_seeded"
 
 
@@ -58,7 +59,10 @@ def add_word(connection: sqlite3.Connection, word: str, meaning: str) -> int:
     existing_id = find_id_by_word(connection, word)
     if existing_id is not None:
         raise DuplicateWordError(existing_id)
-    cursor = connection.execute("INSERT INTO words (word, meaning) VALUES (?, ?)", (word, meaning.strip()))
+    now = clock.timestamp_kst()
+    cursor = connection.execute(
+        "INSERT INTO words (word, meaning, created_at, updated_at) VALUES (?, ?, ?, ?)", (word, meaning.strip(), now, now)
+    )
     return cursor.lastrowid
 
 
@@ -69,8 +73,8 @@ def update_word(connection: sqlite3.Connection, word_id: int, word: str, meaning
     if existing_id is not None and existing_id != word_id:
         raise DuplicateWordError(existing_id)
     connection.execute(
-        "UPDATE words SET word = ?, meaning = ?, updated_at = datetime('now', 'localtime') WHERE id = ?",
-        (word, meaning.strip(), word_id),
+        "UPDATE words SET word = ?, meaning = ?, updated_at = ? WHERE id = ?",
+        (word, meaning.strip(), clock.timestamp_kst(), word_id),
     )
 
 
@@ -104,22 +108,24 @@ def search_words(connection: sqlite3.Connection, query: str = "", page: int = 1)
 def import_words(connection: sqlite3.Connection, items: list[WordItem]) -> ImportSummary:
     """일괄 등록 (FR-003). 새 철자는 추가, 기존 철자는 뜻 갱신 + 값이 있는 선택 항목만 갱신."""
     existing = {normalize_word(row["word"]): row["id"] for row in connection.execute("SELECT id, word FROM words")}
+    now = clock.timestamp_kst()
     inserted = updated = 0
     for item in items:
         values = (item.meaning, item.freq_rank, item.level, item.pos, item.example_en, item.example_ko)
         word_id = existing.get(normalize_word(item.word))
         if word_id is None:
             connection.execute(
-                "INSERT INTO words (word, meaning, freq_rank, level, pos, example_en, example_ko) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (item.word, *values),
+                "INSERT INTO words (word, meaning, freq_rank, level, pos, example_en, example_ko, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (item.word, *values, now, now),
             )
             inserted += 1
         else:
             connection.execute(
                 "UPDATE words SET meaning = ?, freq_rank = COALESCE(?, freq_rank), level = COALESCE(?, level), "
                 "pos = COALESCE(?, pos), example_en = COALESCE(?, example_en), example_ko = COALESCE(?, example_ko), "
-                "updated_at = datetime('now', 'localtime') WHERE id = ?",
-                (*values, word_id),
+                "updated_at = ? WHERE id = ?",
+                (*values, now, word_id),
             )
             updated += 1
     return ImportSummary(inserted=inserted, updated=updated)
@@ -127,9 +133,9 @@ def import_words(connection: sqlite3.Connection, items: list[WordItem]) -> Impor
 
 def seed_starter_words(connection: sqlite3.Connection) -> int:
     """첫 실행 때 임시 동사 120개를 한 번만 넣는다. 단어를 모두 지워도 다시 넣지 않는다."""
-    if db.get_setting(connection, STARTER_SEEDED_KEY) is not None:
+    if settings_repo.get_setting(connection, STARTER_SEEDED_KEY) is not None:
         return 0
     parsed = parse_word_csv(decode_csv_bytes(STARTER_CSV_PATH.read_bytes()))
     summary = import_words(connection, parsed.items)
-    db.set_setting(connection, STARTER_SEEDED_KEY, "1")
+    settings_repo.set_setting(connection, STARTER_SEEDED_KEY, "1")
     return summary.inserted
