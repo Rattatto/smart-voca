@@ -4,6 +4,7 @@
 # 파일 위치: server/routes/study.py
 # 흐름: 아키텍처 설계서 §5.1. 일차는 날짜가 아니라 진도 (ADR-025)
 # 2026-12-02 변경 (ADR-030): 오늘의 TIP, 완료 후 시험으로 바로 가기(next=exam)
+# 2026-12-02 변경 (ADR-031): 카드마다 예문 빈칸 따라 쓰기 2회분
 
 import random
 from functools import lru_cache
@@ -12,8 +13,8 @@ from pathlib import Path
 from flask import Blueprint, flash, g, redirect, render_template, request
 
 import clock
+from domain.example_blank import typing_rounds
 from domain.function_words import FunctionWordTip, daily_tip, parse_tips
-
 from domain.study_plan import build_day_plan, plan_seed
 from repositories import settings as settings_repo
 from repositories import study as study_repo
@@ -48,7 +49,12 @@ def study():
         studied = study_repo.count_studied_words(connection, user_id)
         total = words_repo.count_words(connection)
     tip = daily_tip(_function_word_tips(), clock.today_kst())
-    return render_template("study.html", plan=plan, studied=studied, total=total, tip=tip)
+    # 지금은 단어마다 예문이 하나라 같은 예문을 두 번 쓴다. 예문이 늘면 이 목록에 더 넣는다 (ADR-031)
+    rounds = {
+        item.card.word_id: typing_rounds(item.card.word, [(item.card.example_en, item.card.example_ko)])
+        for item in plan.cards
+    }
+    return render_template("study.html", plan=plan, studied=studied, total=total, tip=tip, rounds=rounds)
 
 
 @bp.post("/study/complete")

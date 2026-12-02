@@ -1,6 +1,7 @@
 {# 2026-12-02 - Smart Voca - 암기: 그날 카드를 한 장씩 따라 쓰기 (VOCA-FR-011~013, ADR-030). 파일 위치: server/templates/study.html #}
 {# JS 가 꺼져 있으면 카드 목록과 <details> 뜻 보기, 완료 버튼으로 끝까지 쓸 수 있다.
-   study.js 가 있으면 Pages 처럼 한 장씩 빈칸 2개에 따라 쓰고, 모두 끝나야 완료 버튼이 보인다 #}
+   study.js 가 있으면 Pages 처럼 한 장씩 따라 쓰고, 모두 끝나야 완료 버튼이 보인다.
+   2026-12-02 (ADR-031): 예문에서 빈칸을 만들 수 있으면 예문 빈칸 2회(rounds), 아니면 영단어 빈칸 2개 #}
 {% extends "base.html" %}
 {% set active = 'study' %}
 {% block title %}{{ plan.day_no }}일차 암기 - 스마트보카{% endblock %}
@@ -53,16 +54,28 @@
                   {% if item.card.example_ko %}<p class="study-example-ko">{{ item.card.example_ko }}</p>{% endif %}
                 {% endif %}
               </details>
-              {# 따라 쓰기 칸. 폼 밖이라 서버로 가지 않는다. study.js 가 보이게 한다 #}
-              <div class="study-type" hidden>
-                <p class="study-guide">위 영단어를 보고 아래 빈칸에 2번 직접 써 보세요.</p>
-                {% for blank in range(2) %}
-                  <label class="study-blank">
-                    <span class="study-blank-label">{{ blank + 1 }}번째</span>
-                    <input class="study-input" type="text" lang="en" placeholder="{{ item.card.word }}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
-                    <span class="study-mark" aria-hidden="true"></span>
-                  </label>
-                {% endfor %}
+              {# 따라 쓰기 칸. 폼 밖이라 서버로 가지 않는다. study.js 가 보이게 한다. 정답은 data-answer #}
+              {% set card_rounds = rounds.get(item.card.word_id, []) %}
+              <div class="study-type{% if card_rounds %} study-type-example{% endif %}" hidden>
+                {% if card_rounds %}
+                  <p class="study-guide">예문 빈칸에 흐린 글자를 따라 써 보세요. 맞히면 한 번 더 나옵니다.</p>
+                  {% for round in card_rounds %}
+                    <div class="study-round"{% if not loop.first %} hidden{% endif %}>
+                      <span class="study-blank-label">{{ loop.index }}번째</span>
+                      <p class="study-sentence" lang="en">{{ round.before }}<span class="study-slot"><input class="study-input study-input-inline" type="text" lang="en" data-answer="{{ round.answer }}" placeholder="{{ round.answer }}" size="{{ round.answer | length + 1 }}" aria-label="예문 빈칸 {{ loop.index }}번째" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><span class="study-mark" aria-hidden="true"></span></span>{{ round.after }}</p>
+                      {% if round.translation %}<p class="study-example-ko">{{ round.translation }}</p>{% endif %}
+                    </div>
+                  {% endfor %}
+                {% else %}
+                  <p class="study-guide">위 영단어를 보고 아래 빈칸에 2번 직접 써 보세요.</p>
+                  {% for blank in range(2) %}
+                    <label class="study-blank">
+                      <span class="study-blank-label">{{ blank + 1 }}번째</span>
+                      <input class="study-input" type="text" lang="en" data-answer="{{ item.card.word }}" placeholder="{{ item.card.word }}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+                      <span class="study-mark" aria-hidden="true"></span>
+                    </label>
+                  {% endfor %}
+                {% endif %}
                 <p class="study-status" role="status"></p>
               </div>
             </article>

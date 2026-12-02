@@ -3,6 +3,7 @@
 # 2026-12-02 - Smart Voca - 암기: 일차 구성 규칙과 화면·완료 기록·계정 분리 테스트 (VOCA-FR-011~014, 043)
 # 파일 위치: server/tests/test_study.py
 # 2026-12-02 추가 (ADR-030): 따라 쓰기 칸, 오늘의 TIP, 완료하고 시험 보기
+# 2026-12-02 추가 (ADR-031): 예문 빈칸 규칙과 화면 (VOCA-FR-012)
 
 import os
 import random
@@ -16,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from domain.example_blank import ExampleBlank, blank_example, typing_rounds  # noqa: E402
 from domain.function_words import FunctionWordTip, daily_tip, parse_tips  # noqa: E402
 from domain.study_plan import KIND_NEW, KIND_PREVIOUS, KIND_WRONG, WordCard, build_day_plan  # noqa: E402
 
@@ -69,6 +71,57 @@ class DayPlanRuleTest(unittest.TestCase):
         first = self.plan(cards(100, 10), cards(1, 10), [], seed="study-1-2")
         second = self.plan(cards(100, 10), cards(1, 10), [], seed="study-1-2")
         self.assertEqual(first, second)
+
+
+class ExampleBlankRuleTest(unittest.TestCase):
+    # VOCA-FR-012, ADR-031: 예문에서 단어 자리를 찾아 비운다
+    def test_base_form_split_into_before_answer_after(self):
+        blank = blank_example("go", "Let's go grab some lunch.", "점심 먹으러 가자.")
+        self.assertEqual(blank, ExampleBlank("Let's ", "go", " grab some lunch.", "점심 먹으러 가자."))
+
+    def test_keeps_sentence_case_of_answer(self):
+        self.assertEqual(blank_example("come", "Come over to my place.").answer, "Come")
+
+    def test_whole_word_only(self):
+        # good 안의 go 는 빈칸이 아니다
+        self.assertEqual(blank_example("go", "Good, let's go.").before, "Good, let's ")
+        self.assertIsNone(blank_example("go", "That sounds good."))
+
+    def test_regular_inflections(self):
+        cases = {
+            ("happen", "What happened to your phone?"): "happened",
+            ("learn", "I'm learning to cook."): "learning",
+            ("make", "She is making dinner."): "making",
+            ("worry", "He worried all night."): "worried",
+            ("stop", "The bus stopped here."): "stopped",
+            ("watch", "She watches movies."): "watches",
+        }
+        for (word, sentence), answer in cases.items():
+            with self.subTest(word=word):
+                self.assertEqual(blank_example(word, sentence).answer, answer)
+
+    def test_base_form_preferred_over_inflection(self):
+        self.assertEqual(blank_example("go", "He goes there, so I go too.").answer, "go")
+
+    def test_not_found_or_empty_returns_none(self):
+        self.assertIsNone(blank_example("go", "We went home."))     # 불규칙 변화는 못 찾음
+        self.assertIsNone(blank_example("say", None))
+        self.assertIsNone(blank_example("say", "  "))
+
+    def test_phrase_word(self):
+        self.assertEqual(blank_example("pick up", "Can you pick up the kids?").answer, "pick up")
+
+    def test_rounds_repeat_single_example(self):
+        rounds = typing_rounds("go", [("Let's go.", "가자.")])
+        self.assertEqual(len(rounds), 2)
+        self.assertEqual(rounds[0], rounds[1])
+
+    def test_rounds_use_two_different_examples(self):
+        rounds = typing_rounds("go", [("We went home.", None), ("Let's go.", None), ("Go now.", None)])
+        self.assertEqual([r.answer for r in rounds], ["go", "Go"])     # 빈칸을 못 만든 예문은 건너뜀
+
+    def test_no_usable_example_means_word_typing(self):
+        self.assertEqual(typing_rounds("say", [(None, None)]), [])
 
 
 class FunctionWordTipTest(unittest.TestCase):
@@ -138,9 +191,21 @@ class StudyPageTest(unittest.TestCase):
         self.assertIn(">go<", html)                      # 빈도 순위 1번이 첫 카드
         self.assertIn("1일차 완료", html)
         self.assertIn('src="/static/study.js"', html)
-        self.assertEqual(html.count('class="study-input"'), 20)   # 카드마다 따라 쓰기 칸 2개 (JS 가 보이게 함)
+        self.assertEqual(html.count('class="study-input'), 20)   # 카드마다 따라 쓰기 칸 2개 (JS 가 보이게 함)
         self.assertIn("오늘의 TIP", html)
         self.assertIn('class="tip-word"', html)
+
+    def test_example_blank_cards(self):
+        # VOCA-FR-012, ADR-031: 예문이 있는 9개는 예문 빈칸 2회, 예문이 없는 say 는 영단어 빈칸 2개
+        html, _day_no, _word_ids = self.page(self.alice)
+        self.assertEqual(html.count("study-input-inline"), 18)
+        self.assertEqual(html.count('class="study-round"'), 18)
+        self.assertEqual(html.count('class="study-round" hidden'), 9)   # 2회차는 JS 가 뜸을 들인 뒤 연다
+        self.assertIn("Let&#39;s <span class=\"study-slot\">", html)
+        self.assertIn('data-answer="go" placeholder="go"', html)
+        self.assertIn("</span> grab some lunch.</p>", html)
+        self.assertIn('data-answer="Come"', html)                      # 문장 첫 글자 대문자 그대로
+        self.assertEqual(html.count('class="study-input" type="text" lang="en" data-answer="say"'), 2)
 
     def test_complete_then_go_to_exam(self):
         html, day_no, word_ids = self.page(self.alice)
