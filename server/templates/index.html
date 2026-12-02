@@ -1,4 +1,4 @@
-{# 2026-11-25 - Smart Voca - 첫 화면: 진도와 암기 바로가기 (261202). 파일 위치: server/templates/index.html #}
+{# 2026-11-25 - Smart Voca - 첫 화면: 진도와 암기·시험 바로가기 (261202). 파일 위치: server/templates/index.html #}
 {% extends "base.html" %}
 {% block content %}
   <section class="hero">
@@ -12,6 +12,7 @@
     <p class="note">하루 새 단어 {{ settings['daily_count'] }}개, 복습 비율 {{ settings['review_ratio'] }}% (설정에서 바꿀 수 있습니다)</p>
     <div class="row">
       <a class="button" href="/study">{{ settings['current_day'] }}일차 암기 시작</a>
+      <a class="button ghost" href="/exam">시험 보기</a>
       <a class="button ghost" href="/words">단어 보기</a>
     </div>
   </section>

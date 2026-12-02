@@ -1,0 +1,59 @@
+{# 2026-12-02 - Smart Voca - 시험 조건 고르기: 문제 수·방향·형식, 설정 기본값 미리 선택 (VOCA-FR-021, 023, 024). 파일 위치: server/templates/exam_setup.html #}
+{# 조건은 GET 폼으로 /exam/new 에 넘긴다. 문항 생성은 저장하지 않으므로 GET 이다 #}
+{% extends "base.html" %}
+{% set active = 'exam' %}
+{% block title %}시험 - 스마트보카{% endblock %}
+{% block content %}
+  <h1>시험</h1>
+
+  <form class="stack-form" method="get" action="/exam/new">
+    <section class="card">
+      <h2>시험 조건</h2>
+      <label>문제 수
+        <span class="field-row">
+          <input name="count" type="number" value="{{ settings['exam_count'] }}" min="{{ count_spec.minimum }}" max="{{ count_spec.maximum }}" required>
+          <span class="note">문항 {{ count_spec.minimum }}~{{ count_spec.maximum }}</span>
+        </span>
+      </label>
+      <fieldset class="choice-field">
+        <legend>방향</legend>
+        {% for value, name in direction_choices.items() %}
+          <label class="choice"><input type="radio" name="direction" value="{{ value }}"{% if settings['exam_direction'] == value %} checked{% endif %}> {{ name }}</label>
+        {% endfor %}
+      </fieldset>
+      <fieldset class="choice-field">
+        <legend>형식</legend>
+        {% for value, name in format_choices.items() %}
+          <label class="choice"><input type="radio" name="format" value="{{ value }}"{% if settings['exam_format'] == value %} checked{% endif %}> {{ name }}</label>
+        {% endfor %}
+      </fieldset>
+      <p class="note">
+        외운 단어 {{ studied }} / {{ total }}개에서 냅니다. 아직 시험에 안 나온 단어, 오래전에 본 단어, 자주 틀린 단어가 더 자주 나옵니다.
+        {% if studied == 0 %}아직 외운 단어가 없어 단어 목록 앞쪽에서 냅니다.{% endif %}
+      </p>
+    </section>
+    <div class="row form-actions">
+      <button class="button" type="submit">시험 시작</button>
+      <span class="note">기본값은 <a href="/settings">설정</a>에서 바꿀 수 있습니다.</span>
+    </div>
+  </form>
+
+  {% if recent %}
+    <section class="card">
+      <h2>최근 시험</h2>
+      <table class="word-table">
+        <thead><tr><th>회차</th><th>점수</th><th>본 시각</th><th></th></tr></thead>
+        <tbody>
+          {% for row in recent %}
+            <tr>
+              <td>{{ row['exam_no'] }}회</td>
+              <td>{{ row['correct'] }} / {{ row['total'] }}</td>
+              <td class="note">{{ row['taken_at'] }}</td>
+              <td class="actions"><a class="button small ghost" href="/exam/{{ row['exam_no'] }}">결과 보기</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  {% endif %}
+{% endblock %}

@@ -60,6 +60,7 @@ h1 { font-size: 1.6rem; margin: 0 0 16px; }
 }
 .card h2 { margin-top: 0; font-size: 1.15rem; }
 .note, .muted { color: var(--muted); font-size: 0.9rem; }
+.note a { color: var(--accent); }
 
 /* 알림 */
 .flash { padding: 10px 14px; border-radius: 8px; margin: 0 0 16px; }
@@ -133,3 +134,20 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .study-nav[hidden] { display: none; }
 .study-complete { text-align: center; }
 .button:disabled { opacity: 0.4; cursor: default; }
+
+/* 시험 (VOCA-FR-021~025) */
+.exam-question { padding: 20px 24px; }
+.exam-question .study-meta { justify-content: flex-start; }
+.exam-prompt { font-size: 1.8rem; font-weight: 700; margin: 4px 0 12px; }
+.exam-prompt.is-meaning { font-size: 1.4rem; }
+.exam-options { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+.exam-options legend { padding: 0; margin-bottom: 6px; }
+.exam-option { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.exam-option:has(input:checked) { border-color: var(--accent); background: #e3efe6; }
+.exam-short { display: flex; flex-direction: column; gap: 4px; }
+.exam-short input { max-width: 420px; }
+.exam-score { text-align: center; }
+.exam-score-number { font-size: 2.4rem; margin: 0; }
+.exam-score-number strong { color: var(--accent); }
+.exam-score-actions { justify-content: center; margin-top: 8px; }
+.exam-wrong { color: var(--danger); }

@@ -1,0 +1,58 @@
+{# 2026-12-02 - Smart Voca - 시험 회차 결과: 점수, 틀린 문항의 문제·내 답·정답, 전체 문항 (VOCA-FR-025). 파일 위치: server/templates/exam_result.html #}
+{% extends "base.html" %}
+{% set active = 'exam' %}
+{% block title %}{{ exam_no }}회 시험 결과 - 스마트보카{% endblock %}
+{% block content %}
+  <div class="study-head">
+    <h1>{{ exam_no }}회 시험 결과</h1>
+    <p class="note">{{ taken_at }}</p>
+  </div>
+
+  <section class="card exam-score">
+    <p class="exam-score-number"><strong>{{ correct }}</strong> / {{ total }}</p>
+    <p class="note">정답률 {{ (correct * 100 / total) | round | int }}%{% if wrong_items %} · 틀린 단어는 다음 암기 때 오답 복습으로 다시 나옵니다{% endif %}</p>
+    <div class="row exam-score-actions">
+      <a class="button" href="/exam">다시 시험 보기</a>
+      <a class="button ghost" href="/study">암기하러 가기</a>
+    </div>
+  </section>
+
+  {% if wrong_items %}
+    <section class="card">
+      <h2>틀린 문항 {{ wrong_items | length }}개</h2>
+      <table class="word-table">
+        <thead><tr><th>#</th><th>문제</th><th>내 답</th><th>정답</th></tr></thead>
+        <tbody>
+          {% for item in wrong_items %}
+            <tr>
+              <td class="note">{{ item.number }}</td>
+              <td class="word-cell">{{ item.prompt }}<br><span class="note">{{ item.direction }} · {{ item.format }}</span></td>
+              <td class="exam-wrong">{{ item.user_answer or '(빈칸)' }}</td>
+              <td>{{ item.correct_answer }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  {% else %}
+    <p class="flash flash-ok">모두 맞혔습니다!</p>
+  {% endif %}
+
+  <details class="card">
+    <summary>전체 문항 보기</summary>
+    <table class="word-table">
+      <thead><tr><th>#</th><th>문제</th><th>내 답</th><th>정답</th><th>결과</th></tr></thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td class="note">{{ item.number }}</td>
+            <td>{{ item.prompt }}</td>
+            <td>{{ item.user_answer or '(빈칸)' }}</td>
+            <td>{{ item.correct_answer }}</td>
+            <td>{% if item.is_correct %}<span class="badge badge-new">정답</span>{% else %}<span class="badge badge-wrong">오답</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </details>
+{% endblock %}

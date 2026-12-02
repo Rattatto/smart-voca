@@ -1,0 +1,45 @@
+{# 2026-12-02 - Smart Voca - 시험 답안 폼: 단답형 입력, 4지선다 라디오 (VOCA-FR-021~024). 파일 위치: server/templates/exam_take.html #}
+{# 숨은 값은 단어 id·방향·형식뿐이다. 정답은 HTML 에 넣지 않고 채점 때 DB 에서 다시 읽는다 (ADR-024) #}
+{% extends "base.html" %}
+{% set active = 'exam' %}
+{% block title %}{{ exam_no }}회 시험 - 스마트보카{% endblock %}
+{% block content %}
+  <div class="study-head">
+    <h1>{{ exam_no }}회 시험</h1>
+    <p class="note">{{ questions | length }}문항{% if questions | length < requested %} (후보 단어가 적어 {{ requested }}문항보다 적게 냈습니다){% endif %}</p>
+  </div>
+
+  <form class="exam-form" method="post" action="/exam/submit" autocomplete="off">
+    <input type="hidden" name="exam_no" value="{{ exam_no }}">
+    {% for q in questions %}
+      {% set key = 'q' ~ q.number %}
+      <section class="card exam-question">
+        <input type="hidden" name="{{ key }}_word" value="{{ q.word_id }}">
+        <input type="hidden" name="{{ key }}_direction" value="{{ q.direction }}">
+        <input type="hidden" name="{{ key }}_format" value="{{ q.question_format }}">
+        <p class="study-meta">
+          <span class="study-count">{{ q.number }} / {{ questions | length }}</span>
+          <span class="badge badge-new">{% if q.direction == 'en_ko' %}뜻{% else %}영단어{% endif %} {% if q.question_format == 'choice' %}고르기{% else %}쓰기{% endif %}</span>
+        </p>
+        <p class="exam-prompt{% if q.direction == 'ko_en' %} is-meaning{% endif %}">{{ q.prompt }}</p>
+        {% if q.question_format == 'choice' %}
+          <fieldset class="exam-options">
+            <legend class="note">알맞은 것을 고르세요</legend>
+            {% for option in q.options %}
+              <label class="exam-option"><input type="radio" name="{{ key }}_answer" value="{{ option }}"> {{ option }}</label>
+            {% endfor %}
+          </fieldset>
+        {% else %}
+          <label class="exam-short">
+            <span class="note">{% if q.direction == 'en_ko' %}한국어 뜻 (여러 뜻 중 하나만 써도 됩니다){% else %}영단어 철자{% endif %}</span>
+            <input name="{{ key }}_answer" type="text" maxlength="200"{% if q.direction == 'ko_en' %} lang="en" autocapitalize="off" spellcheck="false"{% endif %}>
+          </label>
+        {% endif %}
+      </section>
+    {% endfor %}
+    <div class="row form-actions">
+      <button class="button" type="submit">제출하고 채점</button>
+      <span class="note">빈칸은 틀린 것으로 채점합니다.</span>
+    </div>
+  </form>
+{% endblock %}
