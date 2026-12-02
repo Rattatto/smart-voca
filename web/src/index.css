@@ -1,28 +1,37 @@
-/* 2026-11-25 - Smart Voca - 앱 전체 스타일 (흰 바탕, 주황 포인트, ADR-013 팔레트를 CSS 변수로 이관)
-   파일 위치: web/src/index.css */
+/* 2026-11-25 - Smart Voca - 앱 전체 스타일 (크림 바탕, 귤·시나몬·코코아 팔레트를 CSS 변수로 정의)
+   파일 위치: web/src/index.css
+   색감 참조: ai-agent/uploads/디자인/cinnamon,orange,cocoa_1.jpg (intro.html 과 같은 팔레트) */
 
-/* 색 이름은 Kotlin Theme.kt 의 Material 색 역할과 같게 둔다. 화면 코드에서는 이 변수만 쓴다 */
+/* 색 이름은 Kotlin Theme.kt 의 Material 색 역할과 같게 둔다. 화면 코드에서는 이 변수만 쓴다.
+   값 옆 주석은 참조 사진의 어느 재료에서 뽑은 색인지 적은 것이다 */
 :root {
-  --primary: #c75b12;
+  --primary: #b0500c; /* 진한 귤색. 흰 글자·크림 바탕과 대비 4.5:1 이상이 되도록 사진 속 귤보다 한 단계 진하게 */
   --on-primary: #ffffff;
-  --primary-container: #fbe3d0;
+  --primary-container: #fde3c8; /* 귤 과육 */
   --on-primary-container: #3a1a08;
-  --secondary: #9a5b32;
-  --secondary-container: #f3e1d3;
+  --secondary: #8d4a22; /* 시나몬 스틱 */
+  --secondary-container: #efe3cd; /* 자작나무 단면 */
   --on-secondary-container: #3a2418;
-  --background: #ffffff;
-  --on-background: #2e1d14;
-  --surface-variant: #fbf3ec;
-  --on-surface-variant: #6b4a3a;
-  --outline: #b89a88;
-  --outline-soft: rgb(184 154 136 / 40%);
+  --background: #faf5ec; /* 크림 거품 */
+  --on-background: #4a2c20; /* 코코아 */
+  --surface: #ffffff; /* 카드·입력칸. 크림 바탕 위에 살짝 떠 보이게 흰색 */
+  --surface-variant: #efe3cd; /* 자작나무 단면 */
+  --on-surface-variant: #7a5644; /* 우유 섞인 코코아 */
+  --outline: #b39880;
+  --outline-soft: rgb(141 74 34 / 22%);
   --correct: #2e7d32;
   --wrong: #c62828;
+
+  /* 머리 띠에만 쓰는 색: 어두운 돌판 위 밝은 귤색. 밝은 바탕 글자에는 쓰지 않는다 (대비 부족) */
+  --slate: #262c34;
+  --slate-soft: #333b46;
+  --tangerine: #f07a1e;
+  --on-slate-muted: #d8cbb7;
 
   --radius-card: 16px;
   --radius-pill: 24px;
 
-  /* ADR-013 은 흰 바탕을 정했으므로 다크 모드는 두지 않는다 */
+  /* 밝은 크림 바탕 하나만 쓰므로 다크 모드는 두지 않는다 */
   color-scheme: light;
   font-family: system-ui, -apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   line-height: 1.5;
@@ -56,10 +65,6 @@ p {
   gap: 12px;
 }
 
-.app-header {
-  text-align: center;
-}
-
 .app-title {
   font-size: 1.75rem;
   color: var(--primary);
@@ -68,6 +73,22 @@ p {
 .app-motto {
   font-size: 0.9rem;
   color: var(--on-surface-variant);
+}
+
+/* 머리 띠는 참조 사진의 어두운 돌판처럼 두고, 제목만 밝은 귤색으로 띄운다 */
+.app-header {
+  text-align: center;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: radial-gradient(120% 120% at 85% 0%, var(--slate-soft), var(--slate) 65%);
+}
+
+.app-header .app-title {
+  color: var(--tangerine);
+}
+
+.app-header .app-motto {
+  color: var(--on-slate-muted);
 }
 
 .screen-title {
@@ -154,7 +175,7 @@ p {
   border: 1px solid var(--outline-soft);
   border-radius: var(--radius-card);
   padding: 14px;
-  background: var(--background);
+  background: var(--surface);
 }
 
 .word-head {
@@ -266,7 +287,7 @@ p {
   padding: 10px 16px;
   border: 1px solid var(--outline);
   border-radius: 12px;
-  background: var(--background);
+  background: var(--surface);
   color: var(--on-background);
   font: inherit;
   text-align: left;
@@ -293,6 +314,8 @@ p {
   padding: 0 14px;
   border: 1px solid var(--outline);
   border-radius: 12px;
+  background: var(--surface);
+  color: var(--on-background);
   font: inherit;
   font-size: 1.1rem;
 }
@@ -352,7 +375,7 @@ p {
   padding: 0 16px;
   border: 1px solid var(--outline);
   border-radius: 10px;
-  background: var(--background);
+  background: var(--surface);
   color: var(--on-background);
   font: inherit;
   cursor: pointer;
@@ -387,14 +410,14 @@ p {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgb(46 29 20 / 40%);
+  background: rgb(38 44 52 / 50%);
 }
 
 .dialog {
   width: min(360px, 100%);
   padding: 20px;
   border-radius: var(--radius-card);
-  background: var(--background);
+  background: var(--surface);
   display: flex;
   flex-direction: column;
   gap: 12px;

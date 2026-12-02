@@ -1,0 +1,182 @@
+<!doctype html>
+<!-- 2026-11-25 - Smart Voca - 프로젝트 소개 페이지 (정적 HTML 한 장, 외부 의존 없음)
+     파일 위치: ai-agent/claude/261125_웹전환/intro.html
+     색감 참조: ai-agent/uploads/디자인/cinnamon,orange,cocoa_1.jpg (돌판·귤·코코아·시나몬·자작나무) -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스마트보카 · Smart Voca 소개</title>
+<style>
+  /* 참조 사진에서 뽑은 색. 이름을 재료로 붙여 어디서 온 색인지 바로 알 수 있게 했다 */
+  :root {
+    --slate: #262c34;          /* 어두운 돌판 배경 */
+    --slate-soft: #333b46;     /* 돌판의 밝은 얼룩 */
+    --tangerine: #f07a1e;      /* 귤 껍질, 어두운 바탕 위 강조 */
+    --tangerine-deep: #b0500c; /* 밝은 바탕 위 강조 글자 (대비 확보용으로 한 단계 진하게) */
+    --tangerine-pale: #fde3c8; /* 귤 과육 */
+    --cocoa: #4a2c20;          /* 본문 글자, 코코아 */
+    --cocoa-muted: #7a5644;    /* 보조 글자, 우유 섞인 코코아 */
+    --cinnamon: #8d4a22;       /* 시나몬 스틱 */
+    --birch: #efe3cd;          /* 자작나무 단면 */
+    --cream: #faf5ec;          /* 페이지 바탕, 크림 거품 */
+    --outline-soft: rgb(141 74 34 / 22%);
+    --radius-card: 16px;
+    color-scheme: light;
+    font-family: system-ui, -apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    line-height: 1.6;
+    color: var(--cocoa);
+    background: var(--cream);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  h1, h2, h3, p { margin: 0; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+
+  /* 첫 화면은 사진의 돌판처럼 어둡게, 카드는 자작나무 단면처럼 밝게 올려 대비를 준다 */
+  .hero { background: radial-gradient(120% 90% at 85% 10%, var(--slate-soft), var(--slate) 60%); color: var(--cream); padding: 72px 0 56px; }
+  .eyebrow { color: var(--tangerine); font-weight: 700; letter-spacing: .04em; font-size: .9rem; }
+  .hero h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1.15; margin: 8px 0 16px; text-wrap: balance; }
+  .hero h1 em { font-style: normal; color: var(--tangerine); }
+  .hero p.intro { font-size: 1.1rem; color: #d8cbb7; max-width: 36em; }
+
+  .demo { margin-top: 36px; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .word-card { background: var(--birch); color: var(--cocoa); border-radius: var(--radius-card); padding: 16px 18px; border-bottom: 5px solid var(--cinnamon); }
+  .word-card .word { font-size: 1.35rem; font-weight: 700; }
+  .word-card .pos { font-size: .8rem; color: var(--cinnamon); margin-left: 6px; }
+  .word-card .example { margin-top: 10px; font-size: .92rem; color: var(--cocoa-muted); }
+  .badge { display: inline-block; font-size: .75rem; font-weight: 600; padding: 2px 10px; border-radius: 24px; background: var(--tangerine); color: #2a1408; margin-bottom: 8px; }
+  .badge.review { background: var(--cinnamon); color: var(--cream); }
+
+  section { padding-top: 52px; }
+  section h2 { font-size: 1.5rem; margin-bottom: 16px; }
+  section h2::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--tangerine); margin-right: 10px; vertical-align: middle; }
+  .lead { color: var(--cocoa-muted); margin-bottom: 20px; }
+
+  .features { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .feature { background: #fff; border: 1px solid var(--outline-soft); border-radius: var(--radius-card); padding: 20px; }
+  .feature h3 { font-size: 1.05rem; margin-bottom: 6px; color: var(--cocoa); }
+  .feature p { color: var(--cocoa-muted); font-size: .95rem; }
+  .feature strong { color: var(--tangerine-deep); }
+
+  /* 재노출 주기 타임라인: 처음은 귤색, 이후는 과육색 */
+  .timeline { display: flex; align-items: center; overflow-x: auto; padding-bottom: 4px; }
+  .step { flex: 1 0 72px; text-align: center; position: relative; }
+  .step::before { content: ''; position: absolute; top: 18px; left: 0; right: 0; height: 2px; background: var(--outline-soft); z-index: -1; }
+  .step:first-child::before { left: 50%; }
+  .step:last-child::before { right: 50%; }
+  .dot { width: 38px; height: 38px; border-radius: 50%; margin: 0 auto 6px; display: grid; place-items: center; font-weight: 700; font-size: .85rem; background: var(--tangerine-pale); color: var(--cocoa); }
+  .step:first-child .dot { background: var(--tangerine); color: #2a1408; }
+  .step small { color: var(--cocoa-muted); }
+
+  .exam { display: grid; gap: 16px; grid-template-columns: 1fr auto 1fr; align-items: center; }
+  .exam .arrow { color: var(--tangerine); font-size: 1.4rem; text-align: center; }
+  .exam .feature { height: 100%; }
+  .exam .feature.typed { background: var(--birch); border-color: transparent; }
+  @media (max-width: 600px) { .exam { grid-template-columns: 1fr; } .exam .arrow { transform: rotate(90deg); } }
+  .blank { display: inline-block; min-width: 4em; border-bottom: 2px solid var(--tangerine-deep); }
+
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; background: #fff; border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--outline-soft); }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--outline-soft); }
+  tr:last-child th, tr:last-child td { border-bottom: none; }
+  th { width: 30%; color: var(--cinnamon); font-weight: 600; }
+
+  footer { margin-top: 64px; background: var(--slate); color: #b9ad9c; font-size: .85rem; padding: 24px 0; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">SMART VOCA · 스마트보카</p>
+    <h1><em>동사</em>만 알아도<br>대박이다</h1>
+    <p class="intro">일상 영어 대화에 자주 쓰이는 동사 위주의 단어를 매일 보여 주고, 빈칸 채우기 시험으로 복습하는 브라우저 단어장입니다. 설치 없이 PC와 휴대폰에서 열 수 있고, 기록은 내 브라우저에만 저장됩니다.</p>
+
+    <div class="demo" aria-label="오늘의 단어 카드 예시">
+      <article class="word-card">
+        <span class="badge">새 단어</span>
+        <p><span class="word">figure out</span><span class="pos">동사</span></p>
+        <p>알아내다, 이해하다</p>
+        <p class="example">I can't figure out how this works.</p>
+      </article>
+      <article class="word-card">
+        <span class="badge review">복습 · 3일차</span>
+        <p><span class="word">borrow</span><span class="pos">동사</span></p>
+        <p>빌리다</p>
+        <p class="example">Can I borrow your pen?</p>
+      </article>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section aria-labelledby="features-title">
+    <h2 id="features-title">무엇을 하나요</h2>
+    <div class="features">
+      <div class="feature">
+        <h3>오늘의 단어</h3>
+        <p>설정한 개수(기본 10개)만큼 매일 단어 목록을 만듭니다. 같은 난이도 안에서는 동사를 먼저 보여 줍니다.</p>
+      </div>
+      <div class="feature">
+        <h3>잊을 즈음 다시</h3>
+        <p>한 번 지나간 단어는 시험 결과와 상관없이 정해진 날짜에 다시 오늘의 단어로 돌아옵니다.</p>
+      </div>
+      <div class="feature">
+        <h3>문장 속 빈칸 시험</h3>
+        <p>일상 대화 문장의 빈칸을 채우며 복습합니다. 익숙해진 단어는 객관식에서 주관식으로 올라갑니다.</p>
+      </div>
+      <div class="feature">
+        <h3>내 단어장 가져오기</h3>
+        <p>영단어·뜻·예문이 담긴 CSV 파일을 불러와 2,000개 이상의 단어를 쓸 수 있습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="review-title">
+    <h2 id="review-title">재노출 주기</h2>
+    <p class="lead">학습한 날로부터 아래 날짜에 같은 단어가 다시 나타납니다.</p>
+    <div class="timeline" role="list">
+      <div class="step" role="listitem"><div class="dot">학습</div><small>오늘</small></div>
+      <div class="step" role="listitem"><div class="dot">1</div><small>1일 뒤</small></div>
+      <div class="step" role="listitem"><div class="dot">3</div><small>3일 뒤</small></div>
+      <div class="step" role="listitem"><div class="dot">7</div><small>7일 뒤</small></div>
+      <div class="step" role="listitem"><div class="dot">14</div><small>14일 뒤</small></div>
+      <div class="step" role="listitem"><div class="dot">30</div><small>30일 뒤</small></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="exam-title">
+    <h2 id="exam-title">시험은 이렇게 올라갑니다</h2>
+    <div class="exam">
+      <div class="feature">
+        <h3>객관식</h3>
+        <p>보기 4개 중 뜻을 고릅니다. 서로 다른 날 <strong>3일 연속</strong> 맞히면 주관식으로 승격합니다.</p>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="feature typed">
+        <h3>주관식</h3>
+        <p>Can I <span class="blank"></span> your pen? 처럼 단어를 직접 씁니다. 틀리면 다시 객관식으로 돌아갑니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="tech-title">
+    <h2 id="tech-title">만든 방법</h2>
+    <table>
+      <tr><th>형태</th><td>웹 브라우저 앱 (PWA, 홈 화면 설치·오프라인 동작 예정)</td></tr>
+      <tr><th>언어 · 화면</th><td>TypeScript, React, Vite</td></tr>
+      <tr><th>저장</th><td>브라우저 안 IndexedDB (Dexie). 서버 없음</td></tr>
+      <tr><th>테스트</th><td>Vitest로 도메인 규칙과 저장소 검증</td></tr>
+      <tr><th>배포</th><td>GitHub Pages (예정)</td></tr>
+    </table>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">Smart Voca · 학교 수업 과제 프로젝트 · 2026. 웹 앱(main)과 안드로이드 앱(android)을 함께 유지합니다.</div>
+</footer>
+
+</body>
+</html>
