@@ -1,0 +1,102 @@
+{# 2026-12-02 - Smart Voca - 통계: 진도, 회차별·날짜별 정답률(CSS 막대), 자주 틀리는 단어 (VOCA-FR-031~034). 파일 위치: server/templates/stats.html #}
+{# 학교 서버는 인터넷이 막혀 차트 라이브러리를 못 쓴다. 막대는 div 너비(%)로 그린다 (설계서 §1.1) #}
+{% extends "base.html" %}
+{% set active = 'stats' %}
+{% block title %}통계 - 스마트보카{% endblock %}
+{% macro bar(rate, label) -%}
+  <span class="stat-bar" role="img" aria-label="{{ label }} {{ rate }}%"><span class="stat-bar-fill" style="width: {{ rate }}%"></span></span>
+{%- endmacro %}
+{% block content %}
+  <h1>통계</h1>
+
+  <section class="card">
+    <h2>진도</h2>
+    <div class="stat-tiles">
+      <div class="stat-tile">
+        <span class="stat-label">현재 일차</span>
+        <span class="stat-value">{{ current_day }}일차</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-label">외운 단어</span>
+        <span class="stat-value">{{ studied }} <small>/ {{ total_words }}개</small></span>
+        {{ bar(studied_rate, "외운 단어 비율") }}
+      </div>
+      <div class="stat-tile">
+        <span class="stat-label">전체 정답률</span>
+        {% if answer_total %}
+          <span class="stat-value">{{ overall_rate }}%</span>
+          <span class="note">{{ exam_count }}회 · {{ answer_correct }} / {{ answer_total }}문항</span>
+        {% else %}
+          <span class="stat-value">-</span>
+          <span class="note">아직 본 시험이 없습니다</span>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  {% if not answer_total %}
+    <section class="card">
+      <h2>시험 기록</h2>
+      <p class="note">시험을 보면 회차별·날짜별 정답률과 자주 틀리는 단어가 여기에 나옵니다.</p>
+      <a class="button" href="/exam">시험 보기</a>
+    </section>
+  {% else %}
+    <section class="card">
+      <h2>회차별 정답률 <span class="note">최근 {{ exam_limit }}회</span></h2>
+      <div class="stat-table-wrap"><table class="word-table stat-table">
+        <thead><tr><th>회차</th><th>정답률</th><th>점수</th><th>본 시각</th></tr></thead>
+        <tbody>
+          {% for row in by_exam %}
+            <tr>
+              <td><a href="/exam/{{ row['exam_no'] }}">{{ row['exam_no'] }}회</a></td>
+              <td><div class="stat-bar-cell">{{ bar(row['rate'], row['exam_no'] ~ "회 정답률") }} <span class="stat-rate">{{ row['rate'] }}%</span></div></td>
+              <td>{{ row['correct'] }} / {{ row['total'] }}</td>
+              <td class="note">{{ row['taken_at'] }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card">
+      <h2>날짜별 정답률 <span class="note">시험 본 날 최근 {{ day_limit }}일</span></h2>
+      <div class="stat-table-wrap"><table class="word-table stat-table">
+        <thead><tr><th>날짜</th><th>정답률</th><th>점수</th><th>회차 수</th></tr></thead>
+        <tbody>
+          {% for row in by_date %}
+            <tr>
+              <td>{{ row['exam_date'] }}</td>
+              <td><div class="stat-bar-cell">{{ bar(row['rate'], row['exam_date'] ~ " 정답률") }} <span class="stat-rate">{{ row['rate'] }}%</span></div></td>
+              <td>{{ row['correct'] }} / {{ row['total'] }}</td>
+              <td>{{ row['exams'] }}회</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card">
+      <h2>자주 틀리는 단어 <span class="note">상위 {{ wrong_limit }}개</span></h2>
+      {% if wrong_words %}
+        <div class="stat-table-wrap"><table class="word-table">
+          <thead><tr><th>#</th><th>단어</th><th>뜻</th><th>틀린 횟수</th><th>정답률</th><th>마지막 오답</th></tr></thead>
+          <tbody>
+            {% for row in wrong_words %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td class="word-cell">{{ row['word'] }}</td>
+                <td>{{ row['meaning'] }}</td>
+                <td class="exam-wrong">{{ row['wrong_count'] }} / {{ row['exam_count'] }}</td>
+                <td>{{ row['rate'] }}%</td>
+                <td class="note">{{ row['last_wrong'][:10] }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table></div>
+        <p class="note">틀린 단어는 암기의 오답 복습과 시험 출제에 더 자주 나옵니다.</p>
+      {% else %}
+        <p class="note">틀린 단어가 없습니다. 모두 맞혔어요!</p>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}

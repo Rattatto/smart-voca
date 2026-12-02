@@ -12,7 +12,7 @@ from flask import Flask, flash, redirect
 
 import db
 from repositories import words
-from routes import auth, exam, home, settings, study, words as word_routes
+from routes import auth, exam, home, settings, stats, study, words as word_routes
 
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024   # 학교 서버 업로드 한도와 같게
 
@@ -33,7 +33,7 @@ def create_app() -> Flask:
         words.seed_starter_words(connection)
 
     # auth 를 먼저 등록한다: 로그인 필수 검사(before_app_request)가 모든 화면 앞에서 돈다
-    for blueprint in (auth.bp, home.bp, study.bp, exam.bp, word_routes.bp, settings.bp):
+    for blueprint in (auth.bp, home.bp, study.bp, exam.bp, stats.bp, word_routes.bp, settings.bp):
         app.register_blueprint(blueprint)
 
     @app.errorhandler(413)

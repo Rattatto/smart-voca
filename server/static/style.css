@@ -40,6 +40,10 @@ body {
 }
 .nav-link.is-active, .nav-link:hover { background: rgba(255, 255, 255, 0.2); }
 .nav { align-items: center; }
+/* 좁은 화면: 메뉴가 글자 단위로 꺾이지 않고 줄 단위로 내려가게 (통계 메뉴 추가로 6칸) */
+.topbar { flex-wrap: wrap; gap: 8px; }
+.nav { flex-wrap: wrap; }
+.brand, .nav-link, .nav-user { white-space: nowrap; }
 .nav-user { color: #fff; font-size: 0.9rem; opacity: 0.85; padding: 0 4px; }
 .nav-form { margin: 0; }
 .nav-button { background: transparent; font: inherit; cursor: pointer; }
@@ -151,3 +155,18 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .exam-score-number strong { color: var(--accent); }
 .exam-score-actions { justify-content: center; margin-top: 8px; }
 .exam-wrong { color: var(--danger); }
+
+/* 통계 (VOCA-FR-031~033). 막대는 CSS 너비로 그린다 (인터넷 차단, 차트 라이브러리 없음) */
+.stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.stat-tile { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; }
+.stat-label { color: var(--muted); font-size: 0.9rem; }
+.stat-value { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+.stat-value small { font-size: 1rem; font-weight: 400; color: var(--muted); }
+.stat-bar { display: inline-block; width: 100%; height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; vertical-align: middle; }
+.stat-bar-fill { display: block; height: 100%; background: var(--accent); }
+.stat-bar-cell { display: flex; align-items: center; gap: 8px; min-width: 120px; }
+.stat-bar-cell .stat-bar { flex: 1; }
+.stat-table-wrap { overflow-x: auto; }
+.stat-table td, .stat-table th { white-space: nowrap; }
+.stat-table a { color: var(--accent); }
+.stat-rate { min-width: 3em; text-align: right; font-variant-numeric: tabular-nums; }
