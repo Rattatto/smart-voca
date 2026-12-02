@@ -15,7 +15,7 @@ DEFAULT_DB_PATH = Path(__file__).resolve().parent / "data" / "voca.db"
 
 # 스키마 버전 (PRAGMA user_version). 테이블을 바꿀 때는 숫자를 올리고
 # MIGRATIONS 에 "이전 버전 → 새 버전" 단계를 추가한다. 상세: 261125_데이터설계서.md
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 SCHEMA_V1 = """
 CREATE TABLE IF NOT EXISTS words (
@@ -63,8 +63,52 @@ CREATE INDEX IF NOT EXISTS idx_exam_answers_word_id ON exam_answers (word_id);
 CREATE INDEX IF NOT EXISTS idx_exam_answers_exam_no ON exam_answers (exam_no);
 """
 
-# 키 = 지금 버전, 값 = 다음 버전으로 올리는 SQL. 새 버전은 {2: "..."} 처럼 이어 붙인다
-MIGRATIONS = {0: SCHEMA_V1, 1: SCHEMA_V2}
+# 2 → 3 (261202, ADR-027·028): 계정을 넣는다. 단어는 공유, 암기·시험 이력과 설정은 계정별.
+# study_records, exam_answers 는 아직 쓰는 코드가 없어 비어 있으므로 user_id 를 넣어 새로 만든다.
+# (SQLite 는 기존 표에 NOT NULL 외래 키 열을 ALTER 로 더할 수 없다)
+SCHEMA_V3 = """
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    password_hash TEXT NOT NULL,
+    is_public INTEGER NOT NULL DEFAULT 0 CHECK (is_public IN (0, 1)),
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS user_settings (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    key TEXT NOT NULL,
+    value TEXT NOT NULL,
+    PRIMARY KEY (user_id, key)
+);
+DROP TABLE IF EXISTS study_records;
+CREATE TABLE study_records (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    word_id INTEGER NOT NULL REFERENCES words(id) ON DELETE CASCADE,
+    day_no INTEGER NOT NULL,
+    studied_at TEXT NOT NULL
+);
+CREATE INDEX idx_study_records_user_word ON study_records (user_id, word_id);
+CREATE INDEX idx_study_records_user_day ON study_records (user_id, day_no);
+DROP TABLE IF EXISTS exam_answers;
+CREATE TABLE exam_answers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    exam_no INTEGER NOT NULL,
+    word_id INTEGER NOT NULL REFERENCES words(id) ON DELETE CASCADE,
+    question_format TEXT NOT NULL CHECK (question_format IN ('short', 'choice')),
+    direction TEXT NOT NULL CHECK (direction IN ('en_ko', 'ko_en')),
+    is_correct INTEGER NOT NULL CHECK (is_correct IN (0, 1)),
+    user_answer TEXT,
+    correct_answer TEXT,
+    answered_at TEXT NOT NULL
+);
+CREATE INDEX idx_exam_answers_user_exam ON exam_answers (user_id, exam_no);
+CREATE INDEX idx_exam_answers_user_word ON exam_answers (user_id, word_id);
+"""
+
+# 키 = 지금 버전, 값 = 다음 버전으로 올리는 SQL. 새 버전은 {3: "..."} 처럼 이어 붙인다
+MIGRATIONS = {0: SCHEMA_V1, 1: SCHEMA_V2, 2: SCHEMA_V3}
 
 
 def resolve_db_path() -> Path:

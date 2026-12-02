@@ -6,12 +6,13 @@
 
 import os
 import secrets
+from datetime import timedelta
 
 from flask import Flask, flash, redirect
 
 import db
 from repositories import words
-from routes import home, settings, words as word_routes
+from routes import auth, home, settings, words as word_routes
 
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024   # 학교 서버 업로드 한도와 같게
 
@@ -22,12 +23,17 @@ def create_app() -> Flask:
     # R-08: 세션 키는 환경변수로 받고, 없으면 기동할 때마다 무작위로 만든다
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
     app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_BYTES
+    # 로그인 세션 쿠키 (ADR-027). Lax: 다른 사이트에서 보낸 POST 에는 쿠키가 붙지 않는다 (CSRF 방지)
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)
     app.config["DB_PATH"] = db.resolve_db_path()
     db.init_db(app.config["DB_PATH"])
     with db.connect(app.config["DB_PATH"]) as connection:
         words.seed_starter_words(connection)
 
-    for blueprint in (home.bp, word_routes.bp, settings.bp):
+    # auth 를 먼저 등록한다: 로그인 필수 검사(before_app_request)가 모든 화면 앞에서 돈다
+    for blueprint in (auth.bp, home.bp, word_routes.bp, settings.bp):
         app.register_blueprint(blueprint)
 
     @app.errorhandler(413)

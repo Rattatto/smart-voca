@@ -28,6 +28,8 @@ class AppTestCase(unittest.TestCase):
         import app as app_module
         self.app_module = app_module
         self.client = app_module.create_app().test_client()
+        # 261202 로그인 추가: 화면은 모두 로그인이 필요하므로 테스트 계정으로 가입(=로그인)해 둔다
+        self.client.post("/signup", data={"username": "tester", "password": "password123", "password_confirm": "password123"})
 
     def tearDown(self):
         os.environ.pop("DB_PATH", None)
@@ -51,7 +53,7 @@ class FirstRunTest(AppTestCase):
     def test_tables_created_on_first_run(self):
         names = {row[0] for row in self.query("SELECT name FROM sqlite_master WHERE type = 'table'")}
         self.assertTrue({"words", "study_records", "exam_answers", "settings"} <= names)
-        self.assertEqual(self.query("PRAGMA user_version")[0][0], 2)
+        self.assertEqual(self.query("PRAGMA user_version")[0][0], 3)
 
     def test_starter_verbs_seeded_once(self):
         self.assertEqual(self.query("SELECT COUNT(*) FROM words")[0][0], STARTER_COUNT)

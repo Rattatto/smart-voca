@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 2026-11-25 - Smart Voca - 공통 틀: 머리말(홈·단어·설정 버튼), 알림 메시지. 주소는 / 로 시작, 속성은 따옴표 (R-04) -->
+<!-- 2026-11-25 - Smart Voca - 공통 틀: 머리말(홈·단어·설정, 로그인 계정·로그아웃), 알림 메시지. 주소는 / 로 시작, 속성은 따옴표 (R-04) -->
 <!-- 파일 위치: server/templates/base.html -->
 <html lang="ko">
 <head>
@@ -12,8 +12,17 @@
   <header class="topbar">
     <a class="brand" href="/">스마트보카</a>
     <nav class="nav">
-      <a class="nav-link{% if active == 'words' %} is-active{% endif %}" href="/words">단어</a>
-      <a class="nav-link{% if active == 'settings' %} is-active{% endif %}" href="/settings">설정</a>
+      {% if g.user %}
+        <a class="nav-link{% if active == 'words' %} is-active{% endif %}" href="/words">단어</a>
+        <a class="nav-link{% if active == 'settings' %} is-active{% endif %}" href="/settings">설정</a>
+        <span class="nav-user">{{ g.user['username'] }}</span>
+        <form class="nav-form" method="post" action="/logout">
+          <button class="nav-link nav-button" type="submit">로그아웃</button>
+        </form>
+      {% else %}
+        <a class="nav-link{% if active == 'login' %} is-active{% endif %}" href="/login">로그인</a>
+        <a class="nav-link{% if active == 'signup' %} is-active{% endif %}" href="/signup">회원 가입</a>
+      {% endif %}
     </nav>
   </header>
 

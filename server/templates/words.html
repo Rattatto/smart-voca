@@ -39,7 +39,7 @@
               <td class="muted">{{ row['level'] or '' }}</td>
               <td class="actions">
                 <a class="button small ghost" href="/words/{{ row['id'] }}/edit">수정</a>
-                <form method="post" action="/words/{{ row['id'] }}/delete" data-confirm="'{{ row['word'] }}' 을(를) 삭제할까요? 이 단어의 학습 기록도 함께 지워집니다.">
+                <form method="post" action="/words/{{ row['id'] }}/delete" data-confirm="'{{ row['word'] }}' 을(를) 삭제할까요? 모든 계정의 이 단어 학습 기록도 함께 지워집니다.">
                   <button class="button small danger" type="submit">삭제</button>
                 </form>
               </td>

@@ -29,27 +29,33 @@ class MigrationTest(unittest.TestCase):
         with closing(sqlite3.connect(self.db_path)) as connection:
             return [row[1] for row in connection.execute(f"PRAGMA table_info({table})")]
 
-    def test_v1_database_upgrades_and_keeps_rows(self):
-        # 이미 배포된 서버의 v1 DB 를 흉내 낸다: v1 테이블 + 시험 이력 한 줄
+    def test_v1_database_upgrades_to_latest_and_keeps_words(self):
+        # 1차 제출 때 배포된 서버의 v1 DB 를 흉내 낸다: v1 테이블 + 단어 한 줄
         with closing(sqlite3.connect(self.db_path)) as connection:
             connection.executescript(db.SCHEMA_V1)
             connection.execute("INSERT INTO words (word, meaning) VALUES ('go', '가다')")
-            connection.execute(
-                "INSERT INTO exam_answers (exam_no, word_id, question_format, direction, is_correct) "
-                "VALUES (1, 1, 'short', 'ko_en', 1)"
-            )
             connection.execute("PRAGMA user_version = 1")
             connection.commit()
 
         db.init_db(self.db_path)
 
         with closing(sqlite3.connect(self.db_path)) as connection:
-            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 2)
-            self.assertEqual(connection.execute("SELECT COUNT(*) FROM exam_answers").fetchone()[0], 1)
+            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], db.SCHEMA_VERSION)
+            self.assertEqual(connection.execute("SELECT word FROM words").fetchall(), [("go",)])
+            tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
             indexes = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'index'")}
+        self.assertTrue({"users", "user_settings"} <= tables)
+        # 이력은 계정별 (VOCA-FR-014 "누가", VOCA-FR-043)
+        self.assertIn("user_id", self.columns("study_records"))
+        self.assertIn("user_id", self.columns("exam_answers"))
         self.assertIn("user_answer", self.columns("exam_answers"))
         self.assertIn("correct_answer", self.columns("exam_answers"))
-        self.assertIn("idx_exam_answers_exam_no", indexes)
+        self.assertIn("idx_exam_answers_user_exam", indexes)
+
+    def test_users_table_has_hash_column_only(self):
+        # VOCA-FR-042: 평문 비밀번호 열이 없다
+        db.init_db(self.db_path)
+        self.assertEqual(self.columns("users"), ["id", "username", "password_hash", "is_public", "created_at"])
 
     def test_init_twice_is_safe(self):
         db.init_db(self.db_path)

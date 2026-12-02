@@ -39,6 +39,11 @@ body {
   border-radius: 999px;
 }
 .nav-link.is-active, .nav-link:hover { background: rgba(255, 255, 255, 0.2); }
+.nav { align-items: center; }
+.nav-user { color: #fff; font-size: 0.9rem; opacity: 0.85; padding: 0 4px; }
+.nav-form { margin: 0; }
+.nav-button { background: transparent; font: inherit; cursor: pointer; }
+.auth-card { max-width: 420px; margin: 0 auto; }
 
 .page { max-width: 880px; margin: 0 auto; padding: 24px 20px 48px; }
 h1 { font-size: 1.6rem; margin: 0 0 16px; }
