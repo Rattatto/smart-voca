@@ -102,3 +102,15 @@ input, textarea {
 .actions { display: flex; gap: 6px; justify-content: flex-end; }
 .actions form { margin: 0; }
 .pager { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
+
+/* 설정 화면 (VOCA-FR-061) */
+.field-row { display: flex; align-items: center; gap: 8px; }
+.field-row input[type="number"] { width: 7em; }
+.field-error { color: var(--danger); font-size: 0.9rem; }
+input[aria-invalid="true"] { border-color: var(--danger); }
+.choice-field { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+.choice-field legend { padding: 0; margin-bottom: 4px; width: 100%; }
+.choice { display: inline-flex; align-items: center; gap: 4px; }
+.stack-form .card { margin-bottom: 0; }
+.stack-form .choice { flex-direction: row; }
+.form-actions { align-items: center; margin-bottom: 16px; }

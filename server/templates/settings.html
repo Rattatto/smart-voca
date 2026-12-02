@@ -1,10 +1,58 @@
-{# 2026-11-25 - Smart Voca - 설정: CSV 가져오기 (VOCA-FR-003). 학습량·시험 기본값은 VOCA-FR-061 에서 추가 #}
+{# 2026-11-25 - Smart Voca - 설정: 계정별 학습·시험 설정 (VOCA-FR-061, 062, 261202 추가), CSV 가져오기 (VOCA-FR-003) #}
 {# 파일 위치: server/templates/settings.html #}
 {% extends "base.html" %}
 {% set active = 'settings' %}
 {% block title %}설정 - 스마트보카{% endblock %}
 {% block content %}
   <h1>설정</h1>
+
+  {% macro number_field(key, unit='') %}
+    {% set spec = specs[key] %}
+    <label>{{ spec.label }}
+      <span class="field-row">
+        <input name="{{ key }}" type="number" value="{{ values[key] }}" min="{{ spec.minimum }}" max="{{ spec.maximum }}" required{% if errors[key] %} aria-invalid="true"{% endif %}>
+        <span class="note">{{ unit }} {{ spec.minimum }}~{{ spec.maximum }}, 기본 {{ spec.default }}</span>
+      </span>
+      {% if errors[key] %}<span class="field-error">{{ errors[key] }}</span>{% endif %}
+    </label>
+  {% endmacro %}
+
+  {% macro choice_field(key) %}
+    {% set spec = specs[key] %}
+    <fieldset class="choice-field">
+      <legend>{{ spec.label }}</legend>
+      {% for value, name in spec.choices.items() %}
+        <label class="choice"><input type="radio" name="{{ key }}" value="{{ value }}"{% if values[key] == value %} checked{% endif %}> {{ name }}</label>
+      {% endfor %}
+      {% if errors[key] %}<span class="field-error">{{ errors[key] }}</span>{% endif %}
+    </fieldset>
+  {% endmacro %}
+
+  <form class="stack-form" method="post" action="/settings">
+    <section class="card">
+      <h2>암기</h2>
+      {{ number_field('daily_count', '개') }}
+      {{ number_field('review_ratio', '%') }}
+      <p class="note">
+        복습 단어는 전날 외운 단어와 자주 틀린 단어에서 뽑아 새 단어와 함께 보여 줍니다.
+        {% if review_example is not none %}지금 설정이면 하루에 새 단어 {{ values['daily_count'] }}개 + 복습 {{ review_example }}개입니다.{% endif %}
+      </p>
+      <p class="note">현재 진도: <strong>{{ values['current_day'] }}일차</strong> (암기를 완료하면 올라갑니다)</p>
+    </section>
+
+    <section class="card">
+      <h2>시험 기본값</h2>
+      {{ number_field('exam_count', '문항') }}
+      {{ choice_field('exam_direction') }}
+      {{ choice_field('exam_format') }}
+      <p class="note">시험을 시작할 때 이 값이 미리 골라져 있고, 그때마다 바꿀 수 있습니다.</p>
+    </section>
+
+    <div class="row form-actions">
+      <button class="button" type="submit">설정 저장</button>
+      <span class="note">설정은 <strong>{{ g.user['username'] }}</strong> 계정에만 저장됩니다.</span>
+    </div>
+  </form>
 
   <section class="card">
     <h2>단어 CSV 가져오기</h2>
@@ -17,6 +65,7 @@
       <li>선택 열: <code>freq_rank</code>, <code>level</code>, <code>pos</code>, <code>example_en</code>, <code>example_ko</code></li>
       <li>같은 철자(대소문자 무시)는 한 단어로 합치고 뜻을 '; ' 로 잇습니다.</li>
       <li>이미 등록된 단어는 파일의 뜻으로 바꿉니다. 학습 기록은 그대로 남습니다.</li>
+      <li>단어 목록은 모든 계정이 함께 씁니다.</li>
     </ul>
   </section>
 
